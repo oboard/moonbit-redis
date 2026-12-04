@@ -17,6 +17,29 @@ pub(all) enum RedisValue {
 }
 
 ///|
+/// 同步内存 Redis 后端接口。
+/// 实现此接口的类型可以直接被 `Client` 使用，无需监听 TCP 端口。
+pub(open) trait RedisMemoryBackend {
+  fn execute(Self, Array[String]) -> RedisValue
+}
+
+///|
+pub enum RedisTransport {
+  Network(@socket.Tcp)
+  Memory(&RedisMemoryBackend)
+}
+
+///|
+/// Host accepted by `Client`. Strings create a TCP connection while in-memory
+/// hosts execute commands directly without opening a socket.
+pub(open) trait RedisHost {
+  fn memory_backend(Self) -> &RedisMemoryBackend?
+  fn hostname(Self) -> StringView
+}
+
+///|
+
+///|
 pub extend RedisValue with @moonbitlang/core/debug.Debug::{to_repr}
 
 ///|

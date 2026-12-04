@@ -1,13 +1,41 @@
 # oboard/redis
 moonbit-redis is a modern, high performance Redis client for MoonBit.
 
+## In-memory testing
+Use `@miniredis.MiniRedis` to test Redis commands without a listening socket:
+
+```moonbit nocheck
+///|
+test "direct client test" {
+  let redis = @miniredis.MiniRedis()
+  let client = @redis.Client(redis)
+  defer client.close()
+
+  assert_true(client.set("name", "moonbit") is Ok("OK"))
+  assert_true(client.get("name") is Ok("moonbit"))
+}
+```
+
+Start a real TCP server only when a test needs the network protocol:
+
+```moonbit nocheck
+///|
+async test "tcp server" {
+  let server = @miniredis.MiniServer::start(port=16379)
+  defer server.close()
+  let client = @redis.Client("127.0.0.1", port=server.port())
+  defer client.close()
+  assert_true(client.ping() is Ok("PONG"))
+}
+```
+
 ## Usage
 ### Basic Example
 ```moonbit nocheck
 ///|
 async test "string_set_get" {
   @async.with_task_group(async fn(_root) {
-    let client = connect("localhost", 6379)
+    let client = @redis.Client("localhost", port=6379)
     defer client.close()
 
     // SET

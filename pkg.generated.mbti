@@ -51,10 +51,10 @@ pub(all) enum BitFieldOperation {
 pub fn BitFieldOperation::to_array(Self) -> Array[String]
 
 pub struct Client {
-  conn : @socket.Tcp
+  transport : RedisTransport
   // private fields
 }
-pub async fn Client::Client(StringView, port? : Int32, protocol? : @socket.IpProtocolPreference, username? : String, password? : String, db? : Int32) -> Self
+pub async fn Client::Client(&RedisHost, port? : Int32, protocol? : @socket.IpProtocolPreference, username? : String, password? : String, db? : Int32) -> Self
 pub async fn Client::append(Self, String, String) -> Result[Int32, String]
 pub async fn Client::auth(Self, String) -> Result[String, String]
 pub async fn Client::auth_username(Self, String, String) -> Result[String, String]
@@ -222,6 +222,7 @@ pub async fn Client::lrange(Self, String, start~ : Int32, stop~ : Int32) -> Resu
 pub async fn Client::lrem(Self, String, count~ : Int32, value~ : String) -> Result[Int32, String]
 pub async fn Client::lset(Self, String, index~ : Int32, value~ : String) -> Result[String, String]
 pub async fn Client::ltrim(Self, String, start~ : Int32, stop~ : Int32) -> Result[String, String]
+pub fn[T : RedisMemoryBackend] Client::memory(T, username? : String, password? : String, db? : Int32) -> Self raise ConnectError
 pub async fn Client::memory_doctor(Self) -> RedisValue
 pub async fn Client::memory_malloc_stats(Self) -> RedisValue
 pub async fn Client::memory_purge(Self) -> RedisValue
@@ -420,6 +421,11 @@ pub fn RedisStreamMessage::to_repr(Self) -> @debug.Repr
 pub fn RedisStreamMessage::to_string(Self) -> String
 pub impl Show for RedisStreamMessage
 
+pub enum RedisTransport {
+  Network(@socket.Tcp)
+  Memory(&RedisMemoryBackend)
+}
+
 #derive(Eq, Hash, @debug.Debug)
 pub(all) enum RedisValue {
   SimpleString(String)
@@ -490,3 +496,13 @@ pub type RedisStreamResult = Result[RedisStream, String]
 pub type RedisString = Result[String, String]
 
 // Traits
+pub(open) trait RedisHost {
+  fn memory_backend(Self) -> &RedisMemoryBackend?
+  fn hostname(Self) -> StringView
+}
+pub impl RedisHost for String
+pub impl RedisHost for StringView
+
+pub(open) trait RedisMemoryBackend {
+  fn execute(Self, Array[String]) -> RedisValue
+}

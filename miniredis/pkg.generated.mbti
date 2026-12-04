@@ -1,0 +1,84 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "oboard/redis/miniredis"
+
+import {
+  "moonbitlang/core/hashmap",
+  "moonbitlang/core/hashset",
+  "oboard/redis",
+}
+
+// Values
+pub fn array(Array[@redis.RedisValue]) -> @redis.RedisValue
+
+pub fn bulk(String?) -> @redis.RedisValue
+
+pub fn encode_redis_value(@redis.RedisValue) -> Bytes
+
+pub fn err(String) -> @redis.RedisValue
+
+pub fn integer(Int32) -> @redis.RedisValue
+
+pub fn simple(String) -> @redis.RedisValue
+
+// Errors
+
+// Types and methods
+pub struct MiniContext {
+  // private fields
+}
+pub fn MiniContext::MiniContext() -> Self
+
+pub(all) enum MiniData {
+  MiniString(String)
+  MiniList(Array[String])
+  MiniHash(@hashmap.HashMap[String, String])
+  MiniSet(@hashset.HashSet[String])
+  MiniZSet(@hashmap.HashMap[String, Double])
+  MiniStream(Array[(String, Array[String])])
+}
+
+pub struct MiniRedis {
+  // private fields
+}
+#alias(new)
+pub fn MiniRedis::MiniRedis() -> Self
+pub fn MiniRedis::client(Self) -> @redis.Client raise @redis.ConnectError
+pub fn MiniRedis::close(Self) -> Unit
+pub fn MiniRedis::reset(Self) -> Unit
+pub fn MiniRedis::send(Self, Array[String]) -> @redis.RedisValue
+pub impl @redis.RedisHost for MiniRedis
+pub impl @redis.RedisMemoryBackend for MiniRedis
+
+pub struct MiniServer {
+  // private fields
+}
+pub fn MiniServer::close(Self) -> Unit
+pub fn MiniServer::port(Self) -> Int32
+pub async fn MiniServer::run(Self) -> Unit
+pub fn MiniServer::send(Self, Array[String]) -> @redis.RedisValue
+pub async fn MiniServer::start(host? : String, port? : Int32, username? : String, password? : String) -> Self
+
+pub struct MiniStore {
+  // private fields
+}
+pub fn MiniStore::MiniStore() -> Self
+pub fn MiniStore::data(Self, Int32, String) -> MiniData?
+pub fn MiniStore::db_count(Self) -> Int32
+pub fn MiniStore::del(Self, Int32, Array[String]) -> Int32
+pub fn MiniStore::execute(Self, MiniContext, Array[String]) -> @redis.RedisValue
+pub fn MiniStore::exists(Self, Int32, Array[String]) -> Int32
+pub fn MiniStore::expire(Self, Int32, String, Int64) -> Int32
+pub fn MiniStore::expiretime(Self, Int32, String, Bool) -> Int64
+pub fn MiniStore::flushall(Self) -> Unit
+pub fn MiniStore::flushdb(Self, Int32) -> Unit
+pub fn MiniStore::get(Self, Int32, String) -> String?
+pub fn MiniStore::keys(Self, Int32) -> Array[String]
+pub fn MiniStore::persist(Self, Int32, String) -> Int32
+pub fn MiniStore::pttl(Self, Int32, String) -> Int64
+pub fn MiniStore::set(Self, Int32, String, String) -> Unit
+pub fn MiniStore::set_data(Self, Int32, String, MiniData) -> Unit
+pub fn MiniStore::ttl(Self, Int32, String) -> Int64
+
+// Type aliases
+
+// Traits

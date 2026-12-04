@@ -1,0 +1,11 @@
+import {
+  "oboard/redis",
+  "moonbitlang/async",
+  "moonbitlang/async/socket",
+  "moonbitlang/core/hashmap",
+  "moonbitlang/core/hashset",
+  "moonbitlang/core/string",
+  "moonbitlang/core/encoding/utf8" @encoding/utf8,
+}
+
+supported_targets = "+native+wasm"

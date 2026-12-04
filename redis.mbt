@@ -1,6 +1,6 @@
 ///|
 pub struct Client {
-  conn : @socket.Tcp
+  transport : RedisTransport
   /// Buffered read window over `conn`; bytes read past the current reply stay
   /// buffered instead of being dropped mid-frame.
   priv mut read_buf : FixedArray[Byte]
@@ -11,6 +11,28 @@ pub struct Client {
   /// Scan cursor used to look for the next line terminator; always within
   /// `[read_start, read_end)`.
   priv mut read_scan : Int32
+}
+
+///|
+
+///|
+pub impl RedisHost for StringView with fn memory_backend(_) {
+  None
+}
+
+///|
+pub impl RedisHost for StringView with fn hostname(self) {
+  self
+}
+
+///|
+pub impl RedisHost for String with fn memory_backend(_) {
+  None
+}
+
+///|
+pub impl RedisHost for String with fn hostname(self) {
+  self[:]
 }
 
 ///|
@@ -46,22 +68,22 @@ pub async fn connect(
 ///
 /// 认证或选库失败时会关闭连接并抛出 `ConnectError`。
 pub async fn Client::Client(
-  host : StringView,
+  host : &RedisHost,
   port~ : Int32 = 6379,
   protocol? : @socket.IpProtocolPreference,
   username? : String,
   password? : String,
   db? : Int32,
 ) -> Client {
-  let conn = @socket.Tcp::connect_to_host(host, port~, protocol?)
-  conn.enable_keepalive()
-  let client : Client = {
-    conn,
-    read_buf: FixedArray::make(READ_CHUNK, b'\x00'),
-    read_start: 0,
-    read_end: 0,
-    read_scan: 0,
+  let transport = match host.memory_backend() {
+    Some(backend) => RedisTransport::Memory(backend)
+    None => {
+      let conn = @socket.Tcp::connect_to_host(host.hostname(), port~, protocol?)
+      conn.enable_keepalive()
+      RedisTransport::Network(conn)
+    }
   }
+  let client = Client::from_transport(transport)
   if password is Some(password) {
     let args = match username {
       Some(username) => ["AUTH", username, password]
@@ -96,11 +118,76 @@ pub async fn Client::Client(
 }
 
 ///|
+fn Client::from_transport(transport : RedisTransport) -> Client {
+  {
+    transport,
+    read_buf: FixedArray::make(READ_CHUNK, b'\x00'),
+    read_start: 0,
+    read_end: 0,
+    read_scan: 0,
+  }
+}
+
+///|
+/// Build a Redis client directly on an in-memory Redis backend.
+/// This is intended for tests: commands execute locally and no TCP socket is
+/// created.
+pub fn[T : RedisMemoryBackend] Client::memory(
+  backend : T,
+  username? : String,
+  password? : String,
+  db? : Int32,
+) -> Client raise ConnectError {
+  let client : Client = {
+    transport: RedisTransport::Memory(backend as &RedisMemoryBackend),
+    read_buf: FixedArray::make(READ_CHUNK, b'\x00'),
+    read_start: 0,
+    read_end: 0,
+    read_scan: 0,
+  }
+  if password is Some(password) {
+    let args = match username {
+      Some(username) => ["AUTH", username, password]
+      None => ["AUTH", password]
+    }
+    match client.send_sync(args) {
+      SimpleString("OK") => ()
+      Error(e) => raise AuthFailed(e)
+      resp => raise AuthFailed("unexpected response: \{resp}")
+    }
+  }
+  if db is Some(db) {
+    match client.send_sync(["SELECT", db.to_string()]) {
+      SimpleString("OK") => ()
+      Error(e) => raise SelectFailed(e)
+      resp => raise SelectFailed("unexpected response: \{resp}")
+    }
+  }
+  client
+}
+
+///|
+fn Client::send_sync(self : Client, args : Array[String]) -> RedisValue {
+  match self.transport {
+    RedisTransport::Memory(backend) => backend.execute(args)
+    RedisTransport::Network(_) => Error("send_sync called on network client")
+  }
+}
+
+///|
 pub async fn Client::send(self : Client, args : Array[String]) -> RedisValue {
+  match self.transport {
+    RedisTransport::Memory(backend) => return backend.execute(args)
+    RedisTransport::Network(_) => ()
+  }
   let total = frame_length(args)
   let buf = FixedArray::make(total, b'\x00')
   encode_frame(args, buf)
-  self.conn.write(buf.unsafe_reinterpret_as_bytes()[0:total])
+  match self.transport {
+    RedisTransport::Network(conn) =>
+      conn.write(buf.unsafe_reinterpret_as_bytes()[0:total])
+    RedisTransport::Memory(_) => ()
+  }
   self.read_redis_value()
 }
 
@@ -250,11 +337,15 @@ async fn Client::fill(self : Client) -> Int32 {
       self.read_buf = bigger
     }
   }
-  let n = self.conn.read(
-    self.read_buf,
-    offset=self.read_end,
-    max_len=self.read_buf.length() - self.read_end,
-  )
+  let n = match self.transport {
+    RedisTransport::Network(conn) =>
+      conn.read(
+        self.read_buf,
+        offset=self.read_end,
+        max_len=self.read_buf.length() - self.read_end,
+      )
+    RedisTransport::Memory(_) => 0
+  }
   if n > 0 {
     self.read_end += n
   }
@@ -350,13 +441,23 @@ pub async fn Client::read_redis_value(self : Client) -> RedisValue {
 
 ///|
 pub async fn Client::write(self : Client, data : String) -> Unit {
-  self.conn.write(data)
+  match self.transport {
+    RedisTransport::Network(conn) => conn.write(data)
+    RedisTransport::Memory(_) => ()
+  }
 }
 
 ///|
 pub async fn Client::read(self : Client, buf : FixedArray[Byte]) -> Int32 {
+  match self.transport {
+    RedisTransport::Memory(_) => return 0
+    RedisTransport::Network(_) => ()
+  }
   if self.read_start == self.read_end {
-    return self.conn.read(buf)
+    match self.transport {
+      RedisTransport::Network(conn) => return conn.read(buf)
+      RedisTransport::Memory(_) => return 0
+    }
   }
   // Serve the buffered bytes first, then the socket.
   let n = (self.read_end - self.read_start).min(buf.length())
@@ -367,5 +468,8 @@ pub async fn Client::read(self : Client, buf : FixedArray[Byte]) -> Int32 {
 
 ///|
 pub fn Client::close(self : Client) -> Unit {
-  self.conn.close()
+  match self.transport {
+    RedisTransport::Network(conn) => conn.close()
+    RedisTransport::Memory(_) => ()
+  }
 }
