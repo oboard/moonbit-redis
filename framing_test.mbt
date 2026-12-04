@@ -9,12 +9,12 @@ fn framing_test_key(name : String) -> String {
 }
 
 ///|
-fn utf8_len(s : String) -> Int {
+fn utf8_len(s : String) -> Int32 {
   @encoding/utf8.encode(s).length()
 }
 
 ///|
-fn repeat(unit : String, n : Int) -> String {
+fn repeat(unit : String, n : Int32) -> String {
   let parts : Array[String] = []
   for _ in 0..<n {
     parts.push(unit)
@@ -34,7 +34,7 @@ fn text_of(r : Result[String, String]) -> String {
 }
 
 ///|
-fn int_of(r : Result[Int, String]) -> Int {
+fn int_of(r : Result[Int32, String]) -> Int32 {
   match r {
     Ok(v) => v
     Err(_) => -1

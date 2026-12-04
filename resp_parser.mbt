@@ -3,19 +3,19 @@
 /// A RESP frame counts bytes, never characters, so all of this walks `Bytes`.
 
 ///|
-fn decode_span(data : Bytes, start : Int, end : Int) -> String {
+fn decode_span(data : Bytes, start : Int32, end : Int32) -> String {
   @encoding/utf8.decode_lossy(data[start:end])
 }
 
 ///|
-fn parse_int_opt(text : String) -> Int? {
+fn parse_int_opt(text : String) -> Int32? {
   Some(@string.parse_int(text)) catch {
     _ => None
   }
 }
 
 ///|
-fn find_crlf(data : Bytes, start : Int) -> Int? {
+fn find_crlf(data : Bytes, start : Int32) -> Int32? {
   let n = data.length()
   let mut i = start
   while i + 1 < n {
@@ -30,7 +30,7 @@ fn find_crlf(data : Bytes, start : Int) -> Int? {
 ///|
 /// One CRLF-terminated line: its text without the terminator, and the offset just
 /// past the terminator.
-fn line_at(data : Bytes, start : Int) -> (String, Int)? {
+fn line_at(data : Bytes, start : Int32) -> (String, Int32)? {
   match find_crlf(data, start) {
     None => None
     Some(i) => Some((decode_span(data, start, i), i + 2))
@@ -41,8 +41,8 @@ fn line_at(data : Bytes, start : Int) -> (String, Int)? {
 fn parse_bulk_at(
   data : Bytes,
   len_text : String,
-  after : Int,
-) -> (RedisValue, Int)? {
+  after : Int32,
+) -> (RedisValue, Int32)? {
   match parse_int_opt(len_text) {
     None => Some((Error("Invalid bulk length: " + len_text), after))
     Some(len) =>
@@ -65,8 +65,8 @@ fn parse_bulk_at(
 fn parse_array_at(
   data : Bytes,
   count_text : String,
-  after : Int,
-) -> (RedisValue, Int)? {
+  after : Int32,
+) -> (RedisValue, Int32)? {
   match parse_int_opt(count_text) {
     None => Some((Error("Invalid array count: " + count_text), after))
     Some(count) =>
@@ -94,7 +94,7 @@ fn parse_array_at(
 ///|
 /// Parse the single reply that starts at `pos`; `None` means the buffer does not
 /// hold all of it yet.
-fn parse_reply(data : Bytes, pos : Int) -> (RedisValue, Int)? {
+fn parse_reply(data : Bytes, pos : Int32) -> (RedisValue, Int32)? {
   if pos >= data.length() {
     return None
   }
