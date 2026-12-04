@@ -113,10 +113,7 @@ pub async fn Client::cluster_info(self : Client) -> RedisString {
 }
 
 ///|
-pub async fn Client::cluster_keyslot(
-  self : Client,
-  key : String,
-) -> RedisInt {
+pub async fn Client::cluster_keyslot(self : Client, key : String) -> RedisInt {
   self.send(["CLUSTER", "KEYSLOT", key]).to_int()
 }
 

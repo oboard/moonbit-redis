@@ -1,28 +1,19 @@
 // ============ 通用命令 ============
 
 ///|
-pub async fn Client::del(
-  self : Client,
-  keys : Array[String],
-) -> RedisInt {
+pub async fn Client::del(self : Client, keys : Array[String]) -> RedisInt {
   let args = ["DEL", ..keys]
   self.send(args).to_int()
 }
 
 ///|
-pub async fn Client::unlink(
-  self : Client,
-  keys : Array[String],
-) -> RedisInt {
+pub async fn Client::unlink(self : Client, keys : Array[String]) -> RedisInt {
   let args = ["UNLINK", ..keys]
   self.send(args).to_int()
 }
 
 ///|
-pub async fn Client::exists(
-  self : Client,
-  keys : Array[String],
-) -> RedisInt {
+pub async fn Client::exists(self : Client, keys : Array[String]) -> RedisInt {
   let args = ["EXISTS", ..keys]
   self.send(args).to_int()
 }
@@ -46,10 +37,7 @@ pub async fn Client::expireat(
 }
 
 ///|
-pub async fn Client::expiretime(
-  self : Client,
-  key : String,
-) -> RedisInt {
+pub async fn Client::expiretime(self : Client, key : String) -> RedisInt {
   self.send(["EXPIRETIME", key]).to_int()
 }
 
@@ -72,10 +60,7 @@ pub async fn Client::pexpireat(
 }
 
 ///|
-pub async fn Client::pexpiretime(
-  self : Client,
-  key : String,
-) -> RedisInt {
+pub async fn Client::pexpiretime(self : Client, key : String) -> RedisInt {
   self.send(["PEXPIRETIME", key]).to_int()
 }
 
@@ -95,18 +80,12 @@ pub async fn Client::persist(self : Client, key : String) -> RedisInt {
 }
 
 ///|
-pub async fn Client::keys(
-  self : Client,
-  pattern : String,
-) -> RedisArray {
+pub async fn Client::keys(self : Client, pattern : String) -> RedisArray {
   self.send(["KEYS", pattern]).to_array()
 }
 
 ///|
-pub async fn Client::scan(
-  self : Client,
-  cursor : String,
-) -> RedisArray {
+pub async fn Client::scan(self : Client, cursor : String) -> RedisArray {
   self.send(["SCAN", cursor]).to_array()
 }
 
@@ -134,10 +113,7 @@ pub async fn Client::renamenx(
 }
 
 ///|
-pub async fn Client::type_(
-  self : Client,
-  key : String,
-) -> RedisString {
+pub async fn Client::type_(self : Client, key : String) -> RedisString {
   self.send(["TYPE", key]).to_string()
 }
 
@@ -147,10 +123,7 @@ pub async fn Client::sort(self : Client, key : String) -> RedisArray {
 }
 
 ///|
-pub async fn Client::sort_ro(
-  self : Client,
-  key : String,
-) -> RedisArray {
+pub async fn Client::sort_ro(self : Client, key : String) -> RedisArray {
   self.send(["SORT_RO", key]).to_array()
 }
 
@@ -182,19 +155,13 @@ pub async fn Client::swapdb(
 }
 
 ///|
-pub async fn Client::touch(
-  self : Client,
-  keys : Array[String],
-) -> RedisInt {
+pub async fn Client::touch(self : Client, keys : Array[String]) -> RedisInt {
   let args = ["TOUCH", ..keys]
   self.send(args).to_int()
 }
 
 ///|
-pub async fn Client::dump(
-  self : Client,
-  key : String,
-) -> RedisBulkString {
+pub async fn Client::dump(self : Client, key : String) -> RedisBulkString {
   self.send(["DUMP", key]).to_bulk_string()
 }
 
@@ -229,26 +196,17 @@ pub async fn Client::object_encoding(
 }
 
 ///|
-pub async fn Client::object_freq(
-  self : Client,
-  key : String,
-) -> RedisInt {
+pub async fn Client::object_freq(self : Client, key : String) -> RedisInt {
   self.send(["OBJECT", "FREQ", key]).to_int()
 }
 
 ///|
-pub async fn Client::object_idletime(
-  self : Client,
-  key : String,
-) -> RedisInt {
+pub async fn Client::object_idletime(self : Client, key : String) -> RedisInt {
   self.send(["OBJECT", "IDLETIME", key]).to_int()
 }
 
 ///|
-pub async fn Client::object_refcount(
-  self : Client,
-  key : String,
-) -> RedisInt {
+pub async fn Client::object_refcount(self : Client, key : String) -> RedisInt {
   self.send(["OBJECT", "REFCOUNT", key]).to_int()
 }
 

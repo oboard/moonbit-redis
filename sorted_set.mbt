@@ -12,11 +12,13 @@ pub async fn Client::zadd(
   key : String,
   zadd_members : Array[ZAddMember],
 ) -> RedisInt {
-  let args = [
-    "ZADD",
-    key,
-    ..zadd_members.map(m => [m.score, m.value]).flatten(),
-  ]
+  let args : Array[String] = Array(capacity=2 + zadd_members.length() * 2)
+  args.push("ZADD")
+  args.push(key)
+  for zadd_member in zadd_members {
+    args.push(zadd_member.score)
+    args.push(zadd_member.value)
+  }
   self.send(args).to_int()
 }
 
@@ -174,18 +176,12 @@ pub async fn Client::zincrby(
 }
 
 ///|
-pub async fn Client::zpopmax(
-  self : Client,
-  key : String,
-) -> RedisString {
+pub async fn Client::zpopmax(self : Client, key : String) -> RedisString {
   self.send(["ZPOPMAX", key]).to_string()
 }
 
 ///|
-pub async fn Client::zpopmin(
-  self : Client,
-  key : String,
-) -> RedisString {
+pub async fn Client::zpopmin(self : Client, key : String) -> RedisString {
   self.send(["ZPOPMIN", key]).to_string()
 }
 
@@ -210,10 +206,7 @@ pub async fn Client::bzpopmin(
 }
 
 ///|
-pub async fn Client::zrandmember(
-  self : Client,
-  key : String,
-) -> RedisString {
+pub async fn Client::zrandmember(self : Client, key : String) -> RedisString {
   self.send(["ZRANDMEMBER", key]).to_string()
 }
 

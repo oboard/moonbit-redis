@@ -1,21 +1,5 @@
 ///|
-/// Byte-level RESP2 framing shared by the socket reader and `parse_redis_response`.
-/// A RESP frame counts bytes, never characters, so all of this walks `Bytes`.
-
-///|
-fn decode_span(data : Bytes, start : Int32, end : Int32) -> String {
-  @encoding/utf8.decode_lossy(data[start:end])
-}
-
-///|
-fn parse_int_opt(text : String) -> Int32? {
-  Some(@string.parse_int(text)) catch {
-    _ => None
-  }
-}
-
-///|
-fn find_crlf(data : Bytes, start : Int32) -> Int32? {
+fn find_crlf(data : BytesView, start : Int32) -> Int32? {
   let n = data.length()
   let mut i = start
   while i + 1 < n {
@@ -28,23 +12,14 @@ fn find_crlf(data : Bytes, start : Int32) -> Int32? {
 }
 
 ///|
-/// One CRLF-terminated line: its text without the terminator, and the offset just
-/// past the terminator.
-fn line_at(data : Bytes, start : Int32) -> (String, Int32)? {
-  match find_crlf(data, start) {
-    None => None
-    Some(i) => Some((decode_span(data, start, i), i + 2))
-  }
-}
-
-///|
 fn parse_bulk_at(
-  data : Bytes,
-  len_text : String,
+  data : BytesView,
+  len_start : Int32,
+  len_end : Int32,
   after : Int32,
 ) -> (RedisValue, Int32)? {
-  match parse_int_opt(len_text) {
-    None => Some((Error("Invalid bulk length: " + len_text), after))
+  match parse_int_bytes(data, len_start, len_end) {
+    None => Some((Error("Invalid bulk length"), after))
     Some(len) =>
       if len < 0 {
         Some((BulkString(None), after))
@@ -63,12 +38,13 @@ fn parse_bulk_at(
 
 ///|
 fn parse_array_at(
-  data : Bytes,
-  count_text : String,
+  data : BytesView,
+  count_start : Int32,
+  count_end : Int32,
   after : Int32,
 ) -> (RedisValue, Int32)? {
-  match parse_int_opt(count_text) {
-    None => Some((Error("Invalid array count: " + count_text), after))
+  match parse_int_bytes(data, count_start, count_end) {
+    None => Some((Error("Invalid array count"), after))
     Some(count) =>
       if count < 0 {
         Some((Array([]), after))
@@ -94,7 +70,7 @@ fn parse_array_at(
 ///|
 /// Parse the single reply that starts at `pos`; `None` means the buffer does not
 /// hold all of it yet.
-fn parse_reply(data : Bytes, pos : Int32) -> (RedisValue, Int32)? {
+fn parse_reply(data : BytesView, pos : Int32) -> (RedisValue, Int32)? {
   if pos >= data.length() {
     return None
   }
@@ -102,23 +78,25 @@ fn parse_reply(data : Bytes, pos : Int32) -> (RedisValue, Int32)? {
   if !(tag == b'+' || tag == b'-' || tag == b':' || tag == b'$' || tag == b'*') {
     return Some((Error("Unknown response type"), pos))
   }
-  match line_at(data, pos + 1) {
+  match find_crlf(data, pos + 1) {
     None => None
-    Some((line, after)) =>
+    Some(crlf) => {
+      let after = crlf + 2
       if tag == b'+' {
-        Some((SimpleString(line), after))
+        Some((SimpleString(decode_span(data, pos + 1, crlf)), after))
       } else if tag == b'-' {
-        Some((Error(line), after))
+        Some((Error(decode_span(data, pos + 1, crlf)), after))
       } else if tag == b':' {
-        match parse_int_opt(line) {
+        match parse_int_bytes(data, pos + 1, crlf) {
           Some(number) => Some((Integer(number), after))
-          None => Some((Error("Invalid integer: " + line), after))
+          None => Some((Error("Invalid integer"), after))
         }
       } else if tag == b'$' {
-        parse_bulk_at(data, line, after)
+        parse_bulk_at(data, pos + 1, crlf, after)
       } else {
-        parse_array_at(data, line, after)
+        parse_array_at(data, pos + 1, crlf, after)
       }
+    }
   }
 }
 

@@ -1,14 +1,19 @@
 import {
   "moonbitlang/async/socket",
-  "moonbitlang/core/string",
   "moonbitlang/core/json",
   "moonbitlang/core/debug",
   "moonbitlang/core/builtin",
   "moonbitlang/core/encoding/utf8" @encoding/utf8,
+  "moonbitlang/core/encoding/ascii",
 }
 
 import {
   "moonbitlang/async",
+  "moonbitlang/core/bench",
 } for "test"
+
+import {
+  "moonbitlang/core/bench",
+} for "wbtest"
 
 supported_targets = "+native+wasm"

@@ -40,15 +40,12 @@ pub async fn Client::hvals(self : Client, key : String) -> RedisArray {
 }
 
 ///|
-pub async fn Client::hgetall(
-  self : Client,
-  key : String,
-) -> RedisHash {
+pub async fn Client::hgetall(self : Client, key : String) -> RedisHash {
   let redis_value = self.send(["HGETALL", key])
   match redis_value.to_array() {
     Ok(arr) => {
       // 将平坦数组转换为键值对
-      let pairs = Map([])
+      let pairs = Map([], capacity=arr.length() / 2)
       let mut i = 0
       while i < arr.length() - 1 {
         pairs.set(arr[i], arr[i + 1])

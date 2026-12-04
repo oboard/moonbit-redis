@@ -1,10 +1,7 @@
 // ============ 连接管理命令 ============
 
 ///|
-pub async fn Client::auth(
-  self : Client,
-  password : String,
-) -> RedisString {
+pub async fn Client::auth(self : Client, password : String) -> RedisString {
   self.send(["AUTH", password]).to_string()
 }
 
@@ -18,18 +15,12 @@ pub async fn Client::auth_username(
 }
 
 ///|
-pub async fn Client::echo(
-  self : Client,
-  message : String,
-) -> RedisString {
+pub async fn Client::echo(self : Client, message : String) -> RedisString {
   self.send(["ECHO", message]).to_string()
 }
 
 ///|
-pub async fn Client::hello(
-  self : Client,
-  protover : String,
-) -> RedisArray {
+pub async fn Client::hello(self : Client, protover : String) -> RedisArray {
   self.send(["HELLO", protover]).to_array()
 }
 
@@ -44,10 +35,7 @@ pub async fn Client::reset(self : Client) -> RedisString {
 }
 
 ///|
-pub async fn Client::select(
-  self : Client,
-  index : String,
-) -> RedisString {
+pub async fn Client::select(self : Client, index : String) -> RedisString {
   self.send(["SELECT", index]).to_string()
 }
 
@@ -80,10 +68,7 @@ pub async fn Client::client_info(self : Client) -> RedisString {
 }
 
 ///|
-pub async fn Client::client_kill(
-  self : Client,
-  ip_port : String,
-) -> RedisInt {
+pub async fn Client::client_kill(self : Client, ip_port : String) -> RedisInt {
   self.send(["CLIENT", "KILL", ip_port]).to_int()
 }
 
@@ -117,10 +102,7 @@ pub async fn Client::client_pause(
 }
 
 ///|
-pub async fn Client::client_reply(
-  self : Client,
-  mode : String,
-) -> RedisString {
+pub async fn Client::client_reply(self : Client, mode : String) -> RedisString {
   self.send(["CLIENT", "REPLY", mode]).to_string()
 }
 

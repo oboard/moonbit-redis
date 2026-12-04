@@ -8,11 +8,11 @@ pub async fn Client::xadd(
   id : String,
   field_values : Map[String, String],
 ) -> RedisString {
-  let values = field_values
-    .map(fn(k, v) -> Array[String] { [k, v] })
-    .values()
-    .to_array()
-    .flatten()
+  let values : Array[String] = []
+  for k, v in field_values.iter2() {
+    values.push(k)
+    values.push(v)
+  }
   let args = ["XADD", key, id, ..values]
   self.send(args).to_string()
 }
@@ -304,19 +304,13 @@ pub async fn Client::xautoclaim(
 
 ///|
 /// 获取流信息
-pub async fn Client::xinfo_stream(
-  self : Client,
-  key : String,
-) -> RedisArray {
+pub async fn Client::xinfo_stream(self : Client, key : String) -> RedisArray {
   self.send(["XINFO", "STREAM", key]).to_array()
 }
 
 ///|
 /// 获取消费者组信息
-pub async fn Client::xinfo_groups(
-  self : Client,
-  key : String,
-) -> RedisArray {
+pub async fn Client::xinfo_groups(self : Client, key : String) -> RedisArray {
   self.send(["XINFO", "GROUPS", key]).to_array()
 }
 

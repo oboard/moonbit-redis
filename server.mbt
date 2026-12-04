@@ -89,10 +89,7 @@ pub async fn Client::config_set(
 }
 
 ///|
-pub async fn Client::debug_object(
-  self : Client,
-  key : String,
-) -> RedisValue {
+pub async fn Client::debug_object(self : Client, key : String) -> RedisValue {
   self.send(["DEBUG", "OBJECT", key])
 }
 
@@ -125,10 +122,7 @@ pub async fn Client::latency_doctor(self : Client) -> RedisValue {
 }
 
 ///|
-pub async fn Client::latency_graph(
-  self : Client,
-  event : String,
-) -> RedisValue {
+pub async fn Client::latency_graph(self : Client, event : String) -> RedisValue {
   self.send(["LATENCY", "GRAPH", event])
 }
 
@@ -175,10 +169,7 @@ pub async fn Client::memory_stats(self : Client) -> RedisValue {
 }
 
 ///|
-pub async fn Client::memory_usage(
-  self : Client,
-  key : String,
-) -> RedisValue {
+pub async fn Client::memory_usage(self : Client, key : String) -> RedisValue {
   self.send(["MEMORY", "USAGE", key])
 }
 
@@ -188,10 +179,7 @@ pub async fn Client::module_list(self : Client) -> RedisValue {
 }
 
 ///|
-pub async fn Client::module_load(
-  self : Client,
-  path : String,
-) -> RedisValue {
+pub async fn Client::module_load(self : Client, path : String) -> RedisValue {
   self.send(["MODULE", "LOAD", path])
 }
 
@@ -206,10 +194,7 @@ pub async fn Client::module_loadex(
 }
 
 ///|
-pub async fn Client::module_unload(
-  self : Client,
-  name : String,
-) -> RedisValue {
+pub async fn Client::module_unload(self : Client, name : String) -> RedisValue {
   self.send(["MODULE", "UNLOAD", name])
 }
 

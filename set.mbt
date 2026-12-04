@@ -21,10 +21,7 @@ pub async fn Client::srem(
 }
 
 ///|
-pub async fn Client::smembers(
-  self : Client,
-  key : String,
-) -> RedisArray {
+pub async fn Client::smembers(self : Client, key : String) -> RedisArray {
   self.send(["SMEMBERS", key]).to_array()
 }
 
@@ -58,10 +55,7 @@ pub async fn Client::spop(self : Client, key : String) -> RedisString {
 }
 
 ///|
-pub async fn Client::srandmember(
-  self : Client,
-  key : String,
-) -> RedisString {
+pub async fn Client::srandmember(self : Client, key : String) -> RedisString {
   self.send(["SRANDMEMBER", key]).to_string()
 }
 
@@ -76,10 +70,7 @@ pub async fn Client::smove(
 }
 
 ///|
-pub async fn Client::sdiff(
-  self : Client,
-  keys : Array[String],
-) -> RedisArray {
+pub async fn Client::sdiff(self : Client, keys : Array[String]) -> RedisArray {
   let args = ["SDIFF", ..keys]
   self.send(args).to_array()
 }
@@ -95,10 +86,7 @@ pub async fn Client::sdiffstore(
 }
 
 ///|
-pub async fn Client::sinter(
-  self : Client,
-  keys : Array[String],
-) -> RedisInt {
+pub async fn Client::sinter(self : Client, keys : Array[String]) -> RedisInt {
   let args = ["SINTER", ..keys]
   self.send(args).to_int()
 }
@@ -124,10 +112,7 @@ pub async fn Client::sinterstore(
 }
 
 ///|
-pub async fn Client::sunion(
-  self : Client,
-  keys : Array[String],
-) -> RedisInt {
+pub async fn Client::sunion(self : Client, keys : Array[String]) -> RedisInt {
   let args = ["SUNION", ..keys]
   self.send(args).to_int()
 }

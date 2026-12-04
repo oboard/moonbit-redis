@@ -96,10 +96,7 @@ pub async fn Client::getbit(
 }
 
 ///|
-pub async fn Client::bitcount(
-  self : Client,
-  key : String,
-) -> RedisInt {
+pub async fn Client::bitcount(self : Client, key : String) -> RedisInt {
   self.send(["BITCOUNT", key]).to_int()
 }
 
@@ -119,7 +116,12 @@ pub async fn Client::bitfield(
   key : String,
   operations : Array[BitFieldOperation],
 ) -> RedisArray {
-  let args = ["BITFIELD", key, ..operations.map(op => op.to_array()).flatten()]
+  let args : Array[String] = []
+  args.push("BITFIELD")
+  args.push(key)
+  for operation in operations {
+    args.append(operation.to_array())
+  }
   self.send(args).to_array()
 }
 
@@ -145,11 +147,7 @@ pub async fn Client::bitop(
 }
 
 ///|
-pub async fn Client::bitpos(
-  self : Client,
-  key : String,
-  bit : Bit,
-) -> RedisInt {
+pub async fn Client::bitpos(self : Client, key : String, bit : Bit) -> RedisInt {
   self.send(["BITPOS", key, bit.to_string()]).to_int()
 }
 

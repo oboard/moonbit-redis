@@ -127,7 +127,10 @@ pub impl Show for RedisStream with fn to_string(self : RedisStream) -> String {
 ///|
 pub fn RedisValue::to_stream(self : RedisValue) -> RedisStreamResult {
   match self {
-    Array(streams) =>
+    Array(streams) => {
+      if streams.length() == 0 {
+        return Err("Invalid stream data: empty array")
+      }
       // Redis Stream 响应格式: [[stream_name, [[id, [field, value, ...]], ...]]]
       match streams[0] {
         Array(stream_data) =>
@@ -146,6 +149,7 @@ pub fn RedisValue::to_stream(self : RedisValue) -> RedisStreamResult {
           }
         _ => Err("Invalid stream data: expected array")
       }
+    }
     _ => Err("Invalid stream data: expected array")
   }
 }

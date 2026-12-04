@@ -171,10 +171,7 @@ pub async fn Client::getset(
 }
 
 ///|
-pub async fn Client::getdel(
-  self : Client,
-  key : String,
-) -> RedisString {
+pub async fn Client::getdel(self : Client, key : String) -> RedisString {
   self.send(["GETDEL", key]).to_string()
 }
 
@@ -221,20 +218,17 @@ pub async fn Client::mset(
   self : Client,
   key_values : Map[String, String],
 ) -> RedisString {
-  let arr = key_values
-    .map(fn(k, v) -> Array[String] { [k, v] })
-    .values()
-    .to_array()
-    .flatten()
+  let arr : Array[String] = []
+  for k, v in key_values.iter2() {
+    arr.push(k)
+    arr.push(v)
+  }
   let args = ["MSET", ..arr]
   self.send(args).to_string()
 }
 
 ///|
-pub async fn Client::mget(
-  self : Client,
-  keys : Array[String],
-) -> RedisArray {
+pub async fn Client::mget(self : Client, keys : Array[String]) -> RedisArray {
   let args = ["MGET", ..keys]
   self.send(args).to_array()
 }
@@ -244,11 +238,11 @@ pub async fn Client::msetnx(
   self : Client,
   key_values : Map[String, String],
 ) -> RedisInt {
-  let arr = key_values
-    .map(fn(k, v) -> Array[String] { [k, v] })
-    .values()
-    .to_array()
-    .flatten()
+  let arr : Array[String] = []
+  for k, v in key_values.iter2() {
+    arr.push(k)
+    arr.push(v)
+  }
   let args = ["MSETNX", ..arr]
   self.send(args).to_int()
 }

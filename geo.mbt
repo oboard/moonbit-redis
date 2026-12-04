@@ -66,7 +66,12 @@ pub async fn Client::geoadd_multiple(
   key : String,
   coordinates : Array[GeoCoordinates],
 ) -> RedisInt {
-  let args = ["GEOADD", key, ..coordinates.map(c => c.to_array()).flatten()]
+  let args : Array[String] = Array(capacity=2 + coordinates.length() * 3)
+  args.push("GEOADD")
+  args.push(key)
+  for coordinate in coordinates {
+    args.append(coordinate.to_array())
+  }
   self.send(args).to_int()
 }
 
