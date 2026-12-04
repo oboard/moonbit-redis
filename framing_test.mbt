@@ -45,7 +45,7 @@ fn int_of(r : Result[Int32, String]) -> Int32 {
 /// A bulk reply bigger than a single socket read must arrive whole, and the
 /// connection must still be usable afterwards.
 async test "framing_bulk_over_read_chunk" {
-  let client = @redis.connect("localhost", port=6379)
+  let client = @redis.Client("localhost", port=6379)
   defer client.close()
   let key = framing_test_key("big")
   let _ = client.del([key])
@@ -62,7 +62,7 @@ async test "framing_bulk_over_read_chunk" {
 ///|
 /// `$len` is a byte count: a non-ASCII value must round trip unchanged.
 async test "framing_utf8_value" {
-  let client = @redis.connect("localhost", port=6379)
+  let client = @redis.Client("localhost", port=6379)
   defer client.close()
   let key = framing_test_key("utf8")
   let _ = client.del([key])
@@ -80,7 +80,7 @@ async test "framing_utf8_value" {
 /// Bulk content may contain CRLF; the parser must trust the length, not the first
 /// line break.
 async test "framing_bulk_with_crlf" {
-  let client = @redis.connect("localhost", port=6379)
+  let client = @redis.Client("localhost", port=6379)
   defer client.close()
   let key = framing_test_key("crlf")
   let _ = client.del([key])
@@ -95,7 +95,7 @@ async test "framing_bulk_with_crlf" {
 ///|
 /// Multi-line bulk replies (INFO) must not stop at the first line.
 async test "framing_multiline_bulk" {
-  let client = @redis.connect("localhost", port=6379)
+  let client = @redis.Client("localhost", port=6379)
   defer client.close()
   let has_fields = match client.info() {
     BulkString(Some(text)) =>
@@ -108,7 +108,7 @@ async test "framing_multiline_bulk" {
 ///|
 /// Wide array replies (many hash fields) span several reads as well.
 async test "framing_wide_hash" {
-  let client = @redis.connect("localhost", port=6379)
+  let client = @redis.Client("localhost", port=6379)
   defer client.close()
   let key = framing_test_key("wide_hash")
   let _ = client.del([key])

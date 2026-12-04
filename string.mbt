@@ -1,7 +1,7 @@
 // ============ 字符串命令 ============
 
 ///|
-pub async fn RedisClient::ping(self : RedisClient) -> RedisString {
+pub async fn Client::ping(self : Client) -> RedisString {
   self.send(["PING"]).to_string()
 }
 
@@ -33,8 +33,8 @@ pub(all) enum SetExpiration {
 
 ///|
 /// 基本的 SET 命令
-pub async fn RedisClient::set(
-  self : RedisClient,
+pub async fn Client::set(
+  self : Client,
   key : String,
   value : String,
   condition? : SetCondition,
@@ -86,13 +86,13 @@ pub async fn RedisClient::set(
 }
 
 ///|
-pub async fn RedisClient::get(self : RedisClient, key : String) -> RedisString {
+pub async fn Client::get(self : Client, key : String) -> RedisString {
   self.send(["GET", key]).to_string()
 }
 
 ///|
-pub async fn RedisClient::append(
-  self : RedisClient,
+pub async fn Client::append(
+  self : Client,
   key : String,
   value : String,
 ) -> RedisInt {
@@ -100,23 +100,23 @@ pub async fn RedisClient::append(
 }
 
 ///|
-pub async fn RedisClient::strlen(self : RedisClient, key : String) -> RedisInt {
+pub async fn Client::strlen(self : Client, key : String) -> RedisInt {
   self.send(["STRLEN", key]).to_int()
 }
 
 ///|
-pub async fn RedisClient::incr(self : RedisClient, key : String) -> RedisInt {
+pub async fn Client::incr(self : Client, key : String) -> RedisInt {
   self.send(["INCR", key]).to_int()
 }
 
 ///|
-pub async fn RedisClient::decr(self : RedisClient, key : String) -> RedisInt {
+pub async fn Client::decr(self : Client, key : String) -> RedisInt {
   self.send(["DECR", key]).to_int()
 }
 
 ///|
-pub async fn RedisClient::incrby(
-  self : RedisClient,
+pub async fn Client::incrby(
+  self : Client,
   key : String,
   increment : String,
 ) -> RedisInt {
@@ -124,8 +124,8 @@ pub async fn RedisClient::incrby(
 }
 
 ///|
-pub async fn RedisClient::decrby(
-  self : RedisClient,
+pub async fn Client::decrby(
+  self : Client,
   key : String,
   decrement : String,
 ) -> RedisInt {
@@ -133,8 +133,8 @@ pub async fn RedisClient::decrby(
 }
 
 ///|
-pub async fn RedisClient::incrbyfloat(
-  self : RedisClient,
+pub async fn Client::incrbyfloat(
+  self : Client,
   key : String,
   increment : String,
 ) -> RedisString {
@@ -142,8 +142,8 @@ pub async fn RedisClient::incrbyfloat(
 }
 
 ///|
-pub async fn RedisClient::getrange(
-  self : RedisClient,
+pub async fn Client::getrange(
+  self : Client,
   key : String,
   start : String,
   end : String,
@@ -152,8 +152,8 @@ pub async fn RedisClient::getrange(
 }
 
 ///|
-pub async fn RedisClient::setrange(
-  self : RedisClient,
+pub async fn Client::setrange(
+  self : Client,
   key : String,
   offset : String,
   value : String,
@@ -162,8 +162,8 @@ pub async fn RedisClient::setrange(
 }
 
 ///|
-pub async fn RedisClient::getset(
-  self : RedisClient,
+pub async fn Client::getset(
+  self : Client,
   key : String,
   value : String,
 ) -> RedisString {
@@ -171,16 +171,16 @@ pub async fn RedisClient::getset(
 }
 
 ///|
-pub async fn RedisClient::getdel(
-  self : RedisClient,
+pub async fn Client::getdel(
+  self : Client,
   key : String,
 ) -> RedisString {
   self.send(["GETDEL", key]).to_string()
 }
 
 ///|
-pub async fn RedisClient::getex(
-  self : RedisClient,
+pub async fn Client::getex(
+  self : Client,
   key : String,
   ex : String,
 ) -> RedisString {
@@ -188,8 +188,8 @@ pub async fn RedisClient::getex(
 }
 
 ///|
-pub async fn RedisClient::setex(
-  self : RedisClient,
+pub async fn Client::setex(
+  self : Client,
   key : String,
   seconds : String,
   value : String,
@@ -198,8 +198,8 @@ pub async fn RedisClient::setex(
 }
 
 ///|
-pub async fn RedisClient::psetex(
-  self : RedisClient,
+pub async fn Client::psetex(
+  self : Client,
   key : String,
   milliseconds : String,
   value : String,
@@ -208,8 +208,8 @@ pub async fn RedisClient::psetex(
 }
 
 ///|
-pub async fn RedisClient::setnx(
-  self : RedisClient,
+pub async fn Client::setnx(
+  self : Client,
   key : String,
   value : String,
 ) -> RedisInt {
@@ -217,8 +217,8 @@ pub async fn RedisClient::setnx(
 }
 
 ///|
-pub async fn RedisClient::mset(
-  self : RedisClient,
+pub async fn Client::mset(
+  self : Client,
   key_values : Map[String, String],
 ) -> RedisString {
   let arr = key_values
@@ -231,8 +231,8 @@ pub async fn RedisClient::mset(
 }
 
 ///|
-pub async fn RedisClient::mget(
-  self : RedisClient,
+pub async fn Client::mget(
+  self : Client,
   keys : Array[String],
 ) -> RedisArray {
   let args = ["MGET", ..keys]
@@ -240,8 +240,8 @@ pub async fn RedisClient::mget(
 }
 
 ///|
-pub async fn RedisClient::msetnx(
-  self : RedisClient,
+pub async fn Client::msetnx(
+  self : Client,
   key_values : Map[String, String],
 ) -> RedisInt {
   let arr = key_values
@@ -254,8 +254,8 @@ pub async fn RedisClient::msetnx(
 }
 
 ///|
-pub async fn RedisClient::substr(
-  self : RedisClient,
+pub async fn Client::substr(
+  self : Client,
   key : String,
   start : Int32,
   end : Int32,

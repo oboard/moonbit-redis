@@ -1,28 +1,28 @@
 // ============ 服务器管理命令 ============
 
 ///|
-pub async fn RedisClient::bgrewriteaof(self : RedisClient) -> RedisValue {
+pub async fn Client::bgrewriteaof(self : Client) -> RedisValue {
   self.send(["BGREWRITEAOF"])
 }
 
 ///|
-pub async fn RedisClient::bgsave(self : RedisClient) -> RedisValue {
+pub async fn Client::bgsave(self : Client) -> RedisValue {
   self.send(["BGSAVE"])
 }
 
 ///|
-pub async fn RedisClient::command(self : RedisClient) -> RedisValue {
+pub async fn Client::command(self : Client) -> RedisValue {
   self.send(["COMMAND"])
 }
 
 ///|
-pub async fn RedisClient::command_count(self : RedisClient) -> RedisValue {
+pub async fn Client::command_count(self : Client) -> RedisValue {
   self.send(["COMMAND", "COUNT"])
 }
 
 ///|
-pub async fn RedisClient::command_docs(
-  self : RedisClient,
+pub async fn Client::command_docs(
+  self : Client,
   command_names : Array[String],
 ) -> RedisValue {
   let args = ["COMMAND", "DOCS", ..command_names]
@@ -30,8 +30,8 @@ pub async fn RedisClient::command_docs(
 }
 
 ///|
-pub async fn RedisClient::command_getkeys(
-  self : RedisClient,
+pub async fn Client::command_getkeys(
+  self : Client,
   command : Array[String],
 ) -> RedisValue {
   let args = ["COMMAND", "GETKEYS", ..command]
@@ -39,8 +39,8 @@ pub async fn RedisClient::command_getkeys(
 }
 
 ///|
-pub async fn RedisClient::command_getkeysandflags(
-  self : RedisClient,
+pub async fn Client::command_getkeysandflags(
+  self : Client,
   command : Array[String],
 ) -> RedisValue {
   let args = ["COMMAND", "GETKEYSANDFLAGS", ..command]
@@ -48,8 +48,8 @@ pub async fn RedisClient::command_getkeysandflags(
 }
 
 ///|
-pub async fn RedisClient::command_info(
-  self : RedisClient,
+pub async fn Client::command_info(
+  self : Client,
   command_names : Array[String],
 ) -> RedisValue {
   let args = ["COMMAND", "INFO", ..command_names]
@@ -57,31 +57,31 @@ pub async fn RedisClient::command_info(
 }
 
 ///|
-pub async fn RedisClient::command_list(self : RedisClient) -> RedisValue {
+pub async fn Client::command_list(self : Client) -> RedisValue {
   self.send(["COMMAND", "LIST"])
 }
 
 ///|
-pub async fn RedisClient::config_get(
-  self : RedisClient,
+pub async fn Client::config_get(
+  self : Client,
   parameter : String,
 ) -> RedisValue {
   self.send(["CONFIG", "GET", parameter])
 }
 
 ///|
-pub async fn RedisClient::config_resetstat(self : RedisClient) -> RedisValue {
+pub async fn Client::config_resetstat(self : Client) -> RedisValue {
   self.send(["CONFIG", "RESETSTAT"])
 }
 
 ///|
-pub async fn RedisClient::config_rewrite(self : RedisClient) -> RedisValue {
+pub async fn Client::config_rewrite(self : Client) -> RedisValue {
   self.send(["CONFIG", "REWRITE"])
 }
 
 ///|
-pub async fn RedisClient::config_set(
-  self : RedisClient,
+pub async fn Client::config_set(
+  self : Client,
   parameter : String,
   value : String,
 ) -> RedisValue {
@@ -89,65 +89,65 @@ pub async fn RedisClient::config_set(
 }
 
 ///|
-pub async fn RedisClient::debug_object(
-  self : RedisClient,
+pub async fn Client::debug_object(
+  self : Client,
   key : String,
 ) -> RedisValue {
   self.send(["DEBUG", "OBJECT", key])
 }
 
 ///|
-pub async fn RedisClient::debug_segfault(self : RedisClient) -> RedisValue {
+pub async fn Client::debug_segfault(self : Client) -> RedisValue {
   self.send(["DEBUG", "SEGFAULT"])
 }
 
 ///|
-pub async fn RedisClient::info(self : RedisClient) -> RedisValue {
+pub async fn Client::info(self : Client) -> RedisValue {
   self.send(["INFO"])
 }
 
 ///|
-pub async fn RedisClient::info_section(
-  self : RedisClient,
+pub async fn Client::info_section(
+  self : Client,
   section : String,
 ) -> RedisValue {
   self.send(["INFO", section])
 }
 
 ///|
-pub async fn RedisClient::lastsave(self : RedisClient) -> RedisValue {
+pub async fn Client::lastsave(self : Client) -> RedisValue {
   self.send(["LASTSAVE"])
 }
 
 ///|
-pub async fn RedisClient::latency_doctor(self : RedisClient) -> RedisValue {
+pub async fn Client::latency_doctor(self : Client) -> RedisValue {
   self.send(["LATENCY", "DOCTOR"])
 }
 
 ///|
-pub async fn RedisClient::latency_graph(
-  self : RedisClient,
+pub async fn Client::latency_graph(
+  self : Client,
   event : String,
 ) -> RedisValue {
   self.send(["LATENCY", "GRAPH", event])
 }
 
 ///|
-pub async fn RedisClient::latency_history(
-  self : RedisClient,
+pub async fn Client::latency_history(
+  self : Client,
   event : String,
 ) -> RedisValue {
   self.send(["LATENCY", "HISTORY", event])
 }
 
 ///|
-pub async fn RedisClient::latency_latest(self : RedisClient) -> RedisValue {
+pub async fn Client::latency_latest(self : Client) -> RedisValue {
   self.send(["LATENCY", "LATEST"])
 }
 
 ///|
-pub async fn RedisClient::latency_reset(
-  self : RedisClient,
+pub async fn Client::latency_reset(
+  self : Client,
   events : Array[String],
 ) -> RedisValue {
   let args = ["LATENCY", "RESET", ..events]
@@ -155,49 +155,49 @@ pub async fn RedisClient::latency_reset(
 }
 
 ///|
-pub async fn RedisClient::memory_doctor(self : RedisClient) -> RedisValue {
+pub async fn Client::memory_doctor(self : Client) -> RedisValue {
   self.send(["MEMORY", "DOCTOR"])
 }
 
 ///|
-pub async fn RedisClient::memory_malloc_stats(self : RedisClient) -> RedisValue {
+pub async fn Client::memory_malloc_stats(self : Client) -> RedisValue {
   self.send(["MEMORY", "MALLOC-STATS"])
 }
 
 ///|
-pub async fn RedisClient::memory_purge(self : RedisClient) -> RedisValue {
+pub async fn Client::memory_purge(self : Client) -> RedisValue {
   self.send(["MEMORY", "PURGE"])
 }
 
 ///|
-pub async fn RedisClient::memory_stats(self : RedisClient) -> RedisValue {
+pub async fn Client::memory_stats(self : Client) -> RedisValue {
   self.send(["MEMORY", "STATS"])
 }
 
 ///|
-pub async fn RedisClient::memory_usage(
-  self : RedisClient,
+pub async fn Client::memory_usage(
+  self : Client,
   key : String,
 ) -> RedisValue {
   self.send(["MEMORY", "USAGE", key])
 }
 
 ///|
-pub async fn RedisClient::module_list(self : RedisClient) -> RedisValue {
+pub async fn Client::module_list(self : Client) -> RedisValue {
   self.send(["MODULE", "LIST"])
 }
 
 ///|
-pub async fn RedisClient::module_load(
-  self : RedisClient,
+pub async fn Client::module_load(
+  self : Client,
   path : String,
 ) -> RedisValue {
   self.send(["MODULE", "LOAD", path])
 }
 
 ///|
-pub async fn RedisClient::module_loadex(
-  self : RedisClient,
+pub async fn Client::module_loadex(
+  self : Client,
   path : String,
   args : Array[String],
 ) -> RedisValue {
@@ -206,21 +206,21 @@ pub async fn RedisClient::module_loadex(
 }
 
 ///|
-pub async fn RedisClient::module_unload(
-  self : RedisClient,
+pub async fn Client::module_unload(
+  self : Client,
   name : String,
 ) -> RedisValue {
   self.send(["MODULE", "UNLOAD", name])
 }
 
 ///|
-pub async fn RedisClient::monitor(self : RedisClient) -> RedisValue {
+pub async fn Client::monitor(self : Client) -> RedisValue {
   self.send(["MONITOR"])
 }
 
 ///|
-pub async fn RedisClient::psync(
-  self : RedisClient,
+pub async fn Client::psync(
+  self : Client,
   replicationid : String,
   offset : String,
 ) -> RedisValue {
@@ -228,8 +228,8 @@ pub async fn RedisClient::psync(
 }
 
 ///|
-pub async fn RedisClient::replconf(
-  self : RedisClient,
+pub async fn Client::replconf(
+  self : Client,
   option : String,
   value : String,
 ) -> RedisValue {
@@ -237,8 +237,8 @@ pub async fn RedisClient::replconf(
 }
 
 ///|
-pub async fn RedisClient::replicaof(
-  self : RedisClient,
+pub async fn Client::replicaof(
+  self : Client,
   host : String,
   port : String,
 ) -> RedisValue {
@@ -246,23 +246,23 @@ pub async fn RedisClient::replicaof(
 }
 
 ///|
-pub async fn RedisClient::role(self : RedisClient) -> RedisValue {
+pub async fn Client::role(self : Client) -> RedisValue {
   self.send(["ROLE"])
 }
 
 ///|
-pub async fn RedisClient::save(self : RedisClient) -> RedisValue {
+pub async fn Client::save(self : Client) -> RedisValue {
   self.send(["SAVE"])
 }
 
 ///|
-pub async fn RedisClient::shutdown(self : RedisClient) -> RedisValue {
+pub async fn Client::shutdown(self : Client) -> RedisValue {
   self.send(["SHUTDOWN"])
 }
 
 ///|
-pub async fn RedisClient::slaveof(
-  self : RedisClient,
+pub async fn Client::slaveof(
+  self : Client,
   host : String,
   port : String,
 ) -> RedisValue {
@@ -270,26 +270,26 @@ pub async fn RedisClient::slaveof(
 }
 
 ///|
-pub async fn RedisClient::slowlog_get(self : RedisClient) -> RedisValue {
+pub async fn Client::slowlog_get(self : Client) -> RedisValue {
   self.send(["SLOWLOG", "GET"])
 }
 
 ///|
-pub async fn RedisClient::slowlog_len(self : RedisClient) -> RedisValue {
+pub async fn Client::slowlog_len(self : Client) -> RedisValue {
   self.send(["SLOWLOG", "LEN"])
 }
 
 ///|
-pub async fn RedisClient::slowlog_reset(self : RedisClient) -> RedisValue {
+pub async fn Client::slowlog_reset(self : Client) -> RedisValue {
   self.send(["SLOWLOG", "RESET"])
 }
 
 ///|
-pub async fn RedisClient::sync(self : RedisClient) -> RedisValue {
+pub async fn Client::sync(self : Client) -> RedisValue {
   self.send(["SYNC"])
 }
 
 ///|
-pub async fn RedisClient::time(self : RedisClient) -> RedisValue {
+pub async fn Client::time(self : Client) -> RedisValue {
   self.send(["TIME"])
 }

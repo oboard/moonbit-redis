@@ -2,8 +2,8 @@
 
 ///|
 /// JSON.SET - 设置JSON值
-pub async fn RedisClient::json_set(
-  self : RedisClient,
+pub async fn Client::json_set(
+  self : Client,
   key : String,
   path : String,
   value : String,
@@ -13,8 +13,8 @@ pub async fn RedisClient::json_set(
 
 ///|
 /// JSON.GET - 获取JSON值
-pub async fn RedisClient::json_get(
-  self : RedisClient,
+pub async fn Client::json_get(
+  self : Client,
   key : String,
   path : String,
 ) -> RedisJson {
@@ -23,8 +23,8 @@ pub async fn RedisClient::json_get(
 
 ///|
 /// JSON.DEL - 删除JSON路径
-pub async fn RedisClient::json_del(
-  self : RedisClient,
+pub async fn Client::json_del(
+  self : Client,
   key : String,
   path : String,
 ) -> RedisInt {
@@ -33,8 +33,8 @@ pub async fn RedisClient::json_del(
 
 ///|
 /// JSON.TYPE - 获取JSON值类型
-pub async fn RedisClient::json_type(
-  self : RedisClient,
+pub async fn Client::json_type(
+  self : Client,
   key : String,
   path : String,
 ) -> RedisString {
@@ -43,8 +43,8 @@ pub async fn RedisClient::json_type(
 
 ///|
 /// JSON.STRLEN - 获取JSON字符串长度
-pub async fn RedisClient::json_strlen(
-  self : RedisClient,
+pub async fn Client::json_strlen(
+  self : Client,
   key : String,
   path : String,
 ) -> RedisInt {
@@ -53,8 +53,8 @@ pub async fn RedisClient::json_strlen(
 
 ///|
 /// JSON.ARRLEN - 获取JSON数组长度
-pub async fn RedisClient::json_arrlen(
-  self : RedisClient,
+pub async fn Client::json_arrlen(
+  self : Client,
   key : String,
   path : String,
 ) -> RedisInt {
@@ -63,8 +63,8 @@ pub async fn RedisClient::json_arrlen(
 
 ///|
 /// JSON.ARRAPPEND - 向JSON数组追加元素
-pub async fn RedisClient::json_arrappend(
-  self : RedisClient,
+pub async fn Client::json_arrappend(
+  self : Client,
   key : String,
   path : String,
   values : Array[String],
@@ -75,8 +75,8 @@ pub async fn RedisClient::json_arrappend(
 
 ///|
 /// JSON.ARRINSERT - 在JSON数组指定位置插入元素
-pub async fn RedisClient::json_arrinsert(
-  self : RedisClient,
+pub async fn Client::json_arrinsert(
+  self : Client,
   key : String,
   path : String,
   index : Int32,
@@ -88,8 +88,8 @@ pub async fn RedisClient::json_arrinsert(
 
 ///|
 /// JSON.ARRPOP - 从JSON数组弹出元素
-pub async fn RedisClient::json_arrpop(
-  self : RedisClient,
+pub async fn Client::json_arrpop(
+  self : Client,
   key : String,
   path : String,
   index : Int32,
@@ -99,8 +99,8 @@ pub async fn RedisClient::json_arrpop(
 
 ///|
 /// JSON.ARRTRIM - 修剪JSON数组
-pub async fn RedisClient::json_arrtrim(
-  self : RedisClient,
+pub async fn Client::json_arrtrim(
+  self : Client,
   key : String,
   path : String,
   start : Int32,
@@ -113,8 +113,8 @@ pub async fn RedisClient::json_arrtrim(
 
 ///|
 /// JSON.OBJKEYS - 获取JSON对象的键
-pub async fn RedisClient::json_objkeys(
-  self : RedisClient,
+pub async fn Client::json_objkeys(
+  self : Client,
   key : String,
   path : String,
 ) -> RedisArray {
@@ -123,8 +123,8 @@ pub async fn RedisClient::json_objkeys(
 
 ///|
 /// JSON.OBJLEN - 获取JSON对象的键数量
-pub async fn RedisClient::json_objlen(
-  self : RedisClient,
+pub async fn Client::json_objlen(
+  self : Client,
   key : String,
   path : String,
 ) -> RedisInt {
@@ -133,8 +133,8 @@ pub async fn RedisClient::json_objlen(
 
 ///|
 /// JSON.NUMINCRBY - 对JSON数值进行增量操作
-pub async fn RedisClient::json_numincrby(
-  self : RedisClient,
+pub async fn Client::json_numincrby(
+  self : Client,
   key : String,
   path : String,
   value : String,
@@ -144,8 +144,8 @@ pub async fn RedisClient::json_numincrby(
 
 ///|
 /// JSON.NUMMULTBY - 对JSON数值进行乘法操作
-pub async fn RedisClient::json_nummultby(
-  self : RedisClient,
+pub async fn Client::json_nummultby(
+  self : Client,
   key : String,
   path : String,
   value : String,
@@ -155,8 +155,8 @@ pub async fn RedisClient::json_nummultby(
 
 ///|
 /// JSON.STRAPPEND - 向JSON字符串追加内容
-pub async fn RedisClient::json_strappend(
-  self : RedisClient,
+pub async fn Client::json_strappend(
+  self : Client,
   key : String,
   path : String,
   value : String,
@@ -166,8 +166,8 @@ pub async fn RedisClient::json_strappend(
 
 ///|
 /// JSON.TOGGLE - 切换JSON布尔值
-pub async fn RedisClient::json_toggle(
-  self : RedisClient,
+pub async fn Client::json_toggle(
+  self : Client,
   key : String,
   path : String,
 ) -> RedisInt {
@@ -176,8 +176,8 @@ pub async fn RedisClient::json_toggle(
 
 ///|
 /// JSON.CLEAR - 清空JSON值
-pub async fn RedisClient::json_clear(
-  self : RedisClient,
+pub async fn Client::json_clear(
+  self : Client,
   key : String,
   path : String,
 ) -> RedisInt {
@@ -186,8 +186,8 @@ pub async fn RedisClient::json_clear(
 
 ///|
 /// JSON.FORGET - 删除JSON路径（JSON.DEL的别名）
-pub async fn RedisClient::json_forget(
-  self : RedisClient,
+pub async fn Client::json_forget(
+  self : Client,
   key : String,
   path : String,
 ) -> RedisInt {
@@ -196,8 +196,8 @@ pub async fn RedisClient::json_forget(
 
 ///|
 /// JSON.RESP - 以RESP格式返回JSON值
-pub async fn RedisClient::json_resp(
-  self : RedisClient,
+pub async fn Client::json_resp(
+  self : Client,
   key : String,
   path : String,
 ) -> RedisArray {
@@ -206,8 +206,8 @@ pub async fn RedisClient::json_resp(
 
 ///|
 /// JSON.DEBUG - JSON调试命令
-pub async fn RedisClient::json_debug(
-  self : RedisClient,
+pub async fn Client::json_debug(
+  self : Client,
   subcommand : String,
   key : String,
   path : String,

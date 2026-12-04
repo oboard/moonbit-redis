@@ -1,8 +1,8 @@
 // ============ 列表命令 ============
 
 ///|
-pub async fn RedisClient::lpush(
-  self : RedisClient,
+pub async fn Client::lpush(
+  self : Client,
   key : String,
   values : Array[String],
 ) -> RedisInt {
@@ -11,8 +11,8 @@ pub async fn RedisClient::lpush(
 }
 
 ///|
-pub async fn RedisClient::rpush(
-  self : RedisClient,
+pub async fn Client::rpush(
+  self : Client,
   key : String,
   values : Array[String],
 ) -> RedisInt {
@@ -21,18 +21,18 @@ pub async fn RedisClient::rpush(
 }
 
 ///|
-pub async fn RedisClient::lpop(self : RedisClient, key : String) -> RedisString {
+pub async fn Client::lpop(self : Client, key : String) -> RedisString {
   self.send(["LPOP", key]).to_string()
 }
 
 ///|
-pub async fn RedisClient::rpop(self : RedisClient, key : String) -> RedisString {
+pub async fn Client::rpop(self : Client, key : String) -> RedisString {
   self.send(["RPOP", key]).to_string()
 }
 
 ///|
-pub async fn RedisClient::lpushx(
-  self : RedisClient,
+pub async fn Client::lpushx(
+  self : Client,
   key : String,
   values : Array[String],
 ) -> RedisInt {
@@ -41,8 +41,8 @@ pub async fn RedisClient::lpushx(
 }
 
 ///|
-pub async fn RedisClient::rpushx(
-  self : RedisClient,
+pub async fn Client::rpushx(
+  self : Client,
   key : String,
   values : Array[String],
 ) -> RedisInt {
@@ -51,13 +51,13 @@ pub async fn RedisClient::rpushx(
 }
 
 ///|
-pub async fn RedisClient::llen(self : RedisClient, key : String) -> RedisInt {
+pub async fn Client::llen(self : Client, key : String) -> RedisInt {
   self.send(["LLEN", key]).to_int()
 }
 
 ///|
-pub async fn RedisClient::lrange(
-  self : RedisClient,
+pub async fn Client::lrange(
+  self : Client,
   key : String,
   start~ : Int32,
   stop~ : Int32,
@@ -66,8 +66,8 @@ pub async fn RedisClient::lrange(
 }
 
 ///|
-pub async fn RedisClient::lindex(
-  self : RedisClient,
+pub async fn Client::lindex(
+  self : Client,
   key : String,
   index~ : Int32,
 ) -> RedisString {
@@ -75,8 +75,8 @@ pub async fn RedisClient::lindex(
 }
 
 ///|
-pub async fn RedisClient::lset(
-  self : RedisClient,
+pub async fn Client::lset(
+  self : Client,
   key : String,
   index~ : Int32,
   value~ : String,
@@ -85,8 +85,8 @@ pub async fn RedisClient::lset(
 }
 
 ///|
-pub async fn RedisClient::lrem(
-  self : RedisClient,
+pub async fn Client::lrem(
+  self : Client,
   key : String,
   count~ : Int32,
   value~ : String,
@@ -95,8 +95,8 @@ pub async fn RedisClient::lrem(
 }
 
 ///|
-pub async fn RedisClient::ltrim(
-  self : RedisClient,
+pub async fn Client::ltrim(
+  self : Client,
   key : String,
   start~ : Int32,
   stop~ : Int32,
@@ -105,8 +105,8 @@ pub async fn RedisClient::ltrim(
 }
 
 ///|
-pub async fn RedisClient::linsert(
-  self : RedisClient,
+pub async fn Client::linsert(
+  self : Client,
   key : String,
   where_~ : String,
   pivot~ : String,
@@ -116,8 +116,8 @@ pub async fn RedisClient::linsert(
 }
 
 ///|
-pub async fn RedisClient::rpoplpush(
-  self : RedisClient,
+pub async fn Client::rpoplpush(
+  self : Client,
   source : String,
   destination : String,
 ) -> RedisValue {
@@ -125,8 +125,8 @@ pub async fn RedisClient::rpoplpush(
 }
 
 ///|
-pub async fn RedisClient::lmove(
-  self : RedisClient,
+pub async fn Client::lmove(
+  self : Client,
   source : String,
   destination : String,
   wherefrom~ : Int32,
@@ -142,8 +142,8 @@ pub async fn RedisClient::lmove(
 }
 
 ///|
-pub async fn RedisClient::lpos(
-  self : RedisClient,
+pub async fn Client::lpos(
+  self : Client,
   key : String,
   element~ : String,
 ) -> RedisValue {
@@ -151,8 +151,8 @@ pub async fn RedisClient::lpos(
 }
 
 ///|
-pub async fn RedisClient::blpop(
-  self : RedisClient,
+pub async fn Client::blpop(
+  self : Client,
   keys : Array[String],
   timeout~ : Int32,
 ) -> RedisValue {
@@ -161,8 +161,8 @@ pub async fn RedisClient::blpop(
 }
 
 ///|
-pub async fn RedisClient::brpop(
-  self : RedisClient,
+pub async fn Client::brpop(
+  self : Client,
   keys : Array[String],
   timeout~ : Int32,
 ) -> RedisValue {
@@ -171,8 +171,8 @@ pub async fn RedisClient::brpop(
 }
 
 ///|
-pub async fn RedisClient::brpoplpush(
-  self : RedisClient,
+pub async fn Client::brpoplpush(
+  self : Client,
   source : String,
   destination : String,
   timeout~ : Int32,
@@ -181,8 +181,8 @@ pub async fn RedisClient::brpoplpush(
 }
 
 ///|
-pub async fn RedisClient::blmove(
-  self : RedisClient,
+pub async fn Client::blmove(
+  self : Client,
   source : String,
   destination : String,
   wherefrom~ : Int32,
@@ -200,8 +200,8 @@ pub async fn RedisClient::blmove(
 }
 
 ///|
-pub async fn RedisClient::lmpop(
-  self : RedisClient,
+pub async fn Client::lmpop(
+  self : Client,
   numkeys : String,
   keys : Array[String],
   where_~ : String,
@@ -211,8 +211,8 @@ pub async fn RedisClient::lmpop(
 }
 
 ///|
-pub async fn RedisClient::blmpop(
-  self : RedisClient,
+pub async fn Client::blmpop(
+  self : Client,
   timeout~ : Int32,
   numkeys : String,
   keys : Array[String],

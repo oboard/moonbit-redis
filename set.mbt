@@ -1,8 +1,8 @@
 // ============ 集合命令 ============
 
 ///|
-pub async fn RedisClient::sadd(
-  self : RedisClient,
+pub async fn Client::sadd(
+  self : Client,
   key : String,
   members : Array[String],
 ) -> RedisInt {
@@ -11,8 +11,8 @@ pub async fn RedisClient::sadd(
 }
 
 ///|
-pub async fn RedisClient::srem(
-  self : RedisClient,
+pub async fn Client::srem(
+  self : Client,
   key : String,
   members : Array[String],
 ) -> RedisInt {
@@ -21,21 +21,21 @@ pub async fn RedisClient::srem(
 }
 
 ///|
-pub async fn RedisClient::smembers(
-  self : RedisClient,
+pub async fn Client::smembers(
+  self : Client,
   key : String,
 ) -> RedisArray {
   self.send(["SMEMBERS", key]).to_array()
 }
 
 ///|
-pub async fn RedisClient::scard(self : RedisClient, key : String) -> RedisInt {
+pub async fn Client::scard(self : Client, key : String) -> RedisInt {
   self.send(["SCARD", key]).to_int()
 }
 
 ///|
-pub async fn RedisClient::sismember(
-  self : RedisClient,
+pub async fn Client::sismember(
+  self : Client,
   key : String,
   value : String,
 ) -> RedisInt {
@@ -43,8 +43,8 @@ pub async fn RedisClient::sismember(
 }
 
 ///|
-pub async fn RedisClient::smismember(
-  self : RedisClient,
+pub async fn Client::smismember(
+  self : Client,
   key : String,
   members : Array[String],
 ) -> RedisArray {
@@ -53,21 +53,21 @@ pub async fn RedisClient::smismember(
 }
 
 ///|
-pub async fn RedisClient::spop(self : RedisClient, key : String) -> RedisString {
+pub async fn Client::spop(self : Client, key : String) -> RedisString {
   self.send(["SPOP", key]).to_string()
 }
 
 ///|
-pub async fn RedisClient::srandmember(
-  self : RedisClient,
+pub async fn Client::srandmember(
+  self : Client,
   key : String,
 ) -> RedisString {
   self.send(["SRANDMEMBER", key]).to_string()
 }
 
 ///|
-pub async fn RedisClient::smove(
-  self : RedisClient,
+pub async fn Client::smove(
+  self : Client,
   source : String,
   destination : String,
   value : String,
@@ -76,8 +76,8 @@ pub async fn RedisClient::smove(
 }
 
 ///|
-pub async fn RedisClient::sdiff(
-  self : RedisClient,
+pub async fn Client::sdiff(
+  self : Client,
   keys : Array[String],
 ) -> RedisArray {
   let args = ["SDIFF", ..keys]
@@ -85,8 +85,8 @@ pub async fn RedisClient::sdiff(
 }
 
 ///|
-pub async fn RedisClient::sdiffstore(
-  self : RedisClient,
+pub async fn Client::sdiffstore(
+  self : Client,
   destination : String,
   keys : Array[String],
 ) -> RedisInt {
@@ -95,8 +95,8 @@ pub async fn RedisClient::sdiffstore(
 }
 
 ///|
-pub async fn RedisClient::sinter(
-  self : RedisClient,
+pub async fn Client::sinter(
+  self : Client,
   keys : Array[String],
 ) -> RedisInt {
   let args = ["SINTER", ..keys]
@@ -104,8 +104,8 @@ pub async fn RedisClient::sinter(
 }
 
 ///|
-pub async fn RedisClient::sintercard(
-  self : RedisClient,
+pub async fn Client::sintercard(
+  self : Client,
   numkeys : String,
   keys : Array[String],
 ) -> RedisInt {
@@ -114,8 +114,8 @@ pub async fn RedisClient::sintercard(
 }
 
 ///|
-pub async fn RedisClient::sinterstore(
-  self : RedisClient,
+pub async fn Client::sinterstore(
+  self : Client,
   destination : String,
   keys : Array[String],
 ) -> RedisInt {
@@ -124,8 +124,8 @@ pub async fn RedisClient::sinterstore(
 }
 
 ///|
-pub async fn RedisClient::sunion(
-  self : RedisClient,
+pub async fn Client::sunion(
+  self : Client,
   keys : Array[String],
 ) -> RedisInt {
   let args = ["SUNION", ..keys]
@@ -133,8 +133,8 @@ pub async fn RedisClient::sunion(
 }
 
 ///|
-pub async fn RedisClient::sunionstore(
-  self : RedisClient,
+pub async fn Client::sunionstore(
+  self : Client,
   destination : String,
   keys : Array[String],
 ) -> RedisInt {
@@ -143,8 +143,8 @@ pub async fn RedisClient::sunionstore(
 }
 
 ///|
-pub async fn RedisClient::sscan(
-  self : RedisClient,
+pub async fn Client::sscan(
+  self : Client,
   key : String,
   cursor : Int32,
   match_pattern? : String,

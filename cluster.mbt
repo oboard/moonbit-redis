@@ -1,8 +1,8 @@
 // ============ 集群命令 ============
 
 ///|
-pub async fn RedisClient::cluster_addslots(
-  self : RedisClient,
+pub async fn Client::cluster_addslots(
+  self : Client,
   slots : Array[Int32],
 ) -> RedisString {
   let slot_strings = slots.map(fn(slot) { slot.to_string() })
@@ -11,8 +11,8 @@ pub async fn RedisClient::cluster_addslots(
 }
 
 ///|
-pub async fn RedisClient::cluster_addslotsrange(
-  self : RedisClient,
+pub async fn Client::cluster_addslotsrange(
+  self : Client,
   ranges : Array[(Int32, Int32)],
 ) -> RedisString {
   let range_strings = []
@@ -26,29 +26,29 @@ pub async fn RedisClient::cluster_addslotsrange(
 }
 
 ///|
-pub async fn RedisClient::cluster_bumpepoch(self : RedisClient) -> RedisString {
+pub async fn Client::cluster_bumpepoch(self : Client) -> RedisString {
   self.send(["CLUSTER", "BUMPEPOCH"]).to_string()
 }
 
 ///|
-pub async fn RedisClient::cluster_count_failure_reports(
-  self : RedisClient,
+pub async fn Client::cluster_count_failure_reports(
+  self : Client,
   node_id : String,
 ) -> RedisInt {
   self.send(["CLUSTER", "COUNT-FAILURE-REPORTS", node_id]).to_int()
 }
 
 ///|
-pub async fn RedisClient::cluster_countkeysinslot(
-  self : RedisClient,
+pub async fn Client::cluster_countkeysinslot(
+  self : Client,
   slot : Int32,
 ) -> RedisInt {
   self.send(["CLUSTER", "COUNTKEYSINSLOT", slot.to_string()]).to_int()
 }
 
 ///|
-pub async fn RedisClient::cluster_delslots(
-  self : RedisClient,
+pub async fn Client::cluster_delslots(
+  self : Client,
   slots : Array[Int32],
 ) -> RedisString {
   let slot_strings = slots.map(fn(slot) { slot.to_string() })
@@ -57,8 +57,8 @@ pub async fn RedisClient::cluster_delslots(
 }
 
 ///|
-pub async fn RedisClient::cluster_delslotsrange(
-  self : RedisClient,
+pub async fn Client::cluster_delslotsrange(
+  self : Client,
   ranges : Array[(Int32, Int32)],
 ) -> RedisString {
   let range_strings = []
@@ -72,8 +72,8 @@ pub async fn RedisClient::cluster_delslotsrange(
 }
 
 ///|
-pub async fn RedisClient::cluster_failover(
-  self : RedisClient,
+pub async fn Client::cluster_failover(
+  self : Client,
   option? : String,
 ) -> RedisString {
   let args = match option {
@@ -84,21 +84,21 @@ pub async fn RedisClient::cluster_failover(
 }
 
 ///|
-pub async fn RedisClient::cluster_flushslots(self : RedisClient) -> RedisString {
+pub async fn Client::cluster_flushslots(self : Client) -> RedisString {
   self.send(["CLUSTER", "FLUSHSLOTS"]).to_string()
 }
 
 ///|
-pub async fn RedisClient::cluster_forget(
-  self : RedisClient,
+pub async fn Client::cluster_forget(
+  self : Client,
   node_id : String,
 ) -> RedisString {
   self.send(["CLUSTER", "FORGET", node_id]).to_string()
 }
 
 ///|
-pub async fn RedisClient::cluster_getkeysinslot(
-  self : RedisClient,
+pub async fn Client::cluster_getkeysinslot(
+  self : Client,
   slot : Int32,
   count : Int32,
 ) -> RedisArray {
@@ -108,26 +108,26 @@ pub async fn RedisClient::cluster_getkeysinslot(
 }
 
 ///|
-pub async fn RedisClient::cluster_info(self : RedisClient) -> RedisString {
+pub async fn Client::cluster_info(self : Client) -> RedisString {
   self.send(["CLUSTER", "INFO"]).to_string()
 }
 
 ///|
-pub async fn RedisClient::cluster_keyslot(
-  self : RedisClient,
+pub async fn Client::cluster_keyslot(
+  self : Client,
   key : String,
 ) -> RedisInt {
   self.send(["CLUSTER", "KEYSLOT", key]).to_int()
 }
 
 ///|
-pub async fn RedisClient::cluster_links(self : RedisClient) -> RedisArray {
+pub async fn Client::cluster_links(self : Client) -> RedisArray {
   self.send(["CLUSTER", "LINKS"]).to_array()
 }
 
 ///|
-pub async fn RedisClient::cluster_meet(
-  self : RedisClient,
+pub async fn Client::cluster_meet(
+  self : Client,
   ip : String,
   port : Int32,
   cluster_bus_port? : Int32,
@@ -141,39 +141,39 @@ pub async fn RedisClient::cluster_meet(
 }
 
 ///|
-pub async fn RedisClient::cluster_myid(self : RedisClient) -> RedisString {
+pub async fn Client::cluster_myid(self : Client) -> RedisString {
   self.send(["CLUSTER", "MYID"]).to_string()
 }
 
 ///|
-pub async fn RedisClient::cluster_myshardid(self : RedisClient) -> RedisString {
+pub async fn Client::cluster_myshardid(self : Client) -> RedisString {
   self.send(["CLUSTER", "MYSHARDID"]).to_string()
 }
 
 ///|
-pub async fn RedisClient::cluster_nodes(self : RedisClient) -> RedisString {
+pub async fn Client::cluster_nodes(self : Client) -> RedisString {
   self.send(["CLUSTER", "NODES"]).to_string()
 }
 
 ///|
-pub async fn RedisClient::cluster_replicas(
-  self : RedisClient,
+pub async fn Client::cluster_replicas(
+  self : Client,
   node_id : String,
 ) -> RedisArray {
   self.send(["CLUSTER", "REPLICAS", node_id]).to_array()
 }
 
 ///|
-pub async fn RedisClient::cluster_replicate(
-  self : RedisClient,
+pub async fn Client::cluster_replicate(
+  self : Client,
   node_id : String,
 ) -> RedisString {
   self.send(["CLUSTER", "REPLICATE", node_id]).to_string()
 }
 
 ///|
-pub async fn RedisClient::cluster_reset(
-  self : RedisClient,
+pub async fn Client::cluster_reset(
+  self : Client,
   reset_type? : String,
 ) -> RedisString {
   let args = match reset_type {
@@ -184,13 +184,13 @@ pub async fn RedisClient::cluster_reset(
 }
 
 ///|
-pub async fn RedisClient::cluster_saveconfig(self : RedisClient) -> RedisString {
+pub async fn Client::cluster_saveconfig(self : Client) -> RedisString {
   self.send(["CLUSTER", "SAVECONFIG"]).to_string()
 }
 
 ///|
-pub async fn RedisClient::cluster_set_config_epoch(
-  self : RedisClient,
+pub async fn Client::cluster_set_config_epoch(
+  self : Client,
   config_epoch : Int32,
 ) -> RedisString {
   self
@@ -199,8 +199,8 @@ pub async fn RedisClient::cluster_set_config_epoch(
 }
 
 ///|
-pub async fn RedisClient::cluster_setslot(
-  self : RedisClient,
+pub async fn Client::cluster_setslot(
+  self : Client,
   slot : Int32,
   subcommand : String,
   node_id? : String,
@@ -213,21 +213,21 @@ pub async fn RedisClient::cluster_setslot(
 }
 
 ///|
-pub async fn RedisClient::cluster_shards(self : RedisClient) -> RedisArray {
+pub async fn Client::cluster_shards(self : Client) -> RedisArray {
   self.send(["CLUSTER", "SHARDS"]).to_array()
 }
 
 ///|
-pub async fn RedisClient::cluster_slaves(
-  self : RedisClient,
+pub async fn Client::cluster_slaves(
+  self : Client,
   node_id : String,
 ) -> RedisArray {
   self.send(["CLUSTER", "SLAVES", node_id]).to_array()
 }
 
 ///|
-pub async fn RedisClient::cluster_slot_stats(
-  self : RedisClient,
+pub async fn Client::cluster_slot_stats(
+  self : Client,
   slots : Array[Int32],
 ) -> RedisArray {
   let slot_strings = slots.map(fn(slot) { slot.to_string() })
@@ -236,6 +236,6 @@ pub async fn RedisClient::cluster_slot_stats(
 }
 
 ///|
-pub async fn RedisClient::cluster_slots(self : RedisClient) -> RedisArray {
+pub async fn Client::cluster_slots(self : Client) -> RedisArray {
   self.send(["CLUSTER", "SLOTS"]).to_array()
 }

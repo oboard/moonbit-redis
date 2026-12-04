@@ -77,8 +77,8 @@ pub impl Show for Bit with fn to_string(self : Bit) -> String {
 // ============ 位操作命令 ============
 
 ///|
-pub async fn RedisClient::setbit(
-  self : RedisClient,
+pub async fn Client::setbit(
+  self : Client,
   key : String,
   offset : Int32,
   value : Bit,
@@ -87,8 +87,8 @@ pub async fn RedisClient::setbit(
 }
 
 ///|
-pub async fn RedisClient::getbit(
-  self : RedisClient,
+pub async fn Client::getbit(
+  self : Client,
   key : String,
   offset : Int32,
 ) -> RedisInt {
@@ -96,16 +96,16 @@ pub async fn RedisClient::getbit(
 }
 
 ///|
-pub async fn RedisClient::bitcount(
-  self : RedisClient,
+pub async fn Client::bitcount(
+  self : Client,
   key : String,
 ) -> RedisInt {
   self.send(["BITCOUNT", key]).to_int()
 }
 
 ///|
-pub async fn RedisClient::bitcount_range(
-  self : RedisClient,
+pub async fn Client::bitcount_range(
+  self : Client,
   key : String,
   start : Int32,
   end : Int32,
@@ -114,8 +114,8 @@ pub async fn RedisClient::bitcount_range(
 }
 
 ///|
-pub async fn RedisClient::bitfield(
-  self : RedisClient,
+pub async fn Client::bitfield(
+  self : Client,
   key : String,
   operations : Array[BitFieldOperation],
 ) -> RedisArray {
@@ -124,8 +124,8 @@ pub async fn RedisClient::bitfield(
 }
 
 ///|
-pub async fn RedisClient::bitfield_ro(
-  self : RedisClient,
+pub async fn Client::bitfield_ro(
+  self : Client,
   key : String,
   operations : Array[String],
 ) -> RedisArray {
@@ -134,8 +134,8 @@ pub async fn RedisClient::bitfield_ro(
 }
 
 ///|
-pub async fn RedisClient::bitop(
-  self : RedisClient,
+pub async fn Client::bitop(
+  self : Client,
   operation : String,
   destkey : String,
   keys : Array[String],
@@ -145,8 +145,8 @@ pub async fn RedisClient::bitop(
 }
 
 ///|
-pub async fn RedisClient::bitpos(
-  self : RedisClient,
+pub async fn Client::bitpos(
+  self : Client,
   key : String,
   bit : Bit,
 ) -> RedisInt {
@@ -154,8 +154,8 @@ pub async fn RedisClient::bitpos(
 }
 
 ///|
-pub async fn RedisClient::bitpos_range(
-  self : RedisClient,
+pub async fn Client::bitpos_range(
+  self : Client,
   key : String,
   bit : Bit,
   start : Int32,

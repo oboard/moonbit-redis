@@ -50,8 +50,8 @@ pub impl Show for GeoUnits with fn to_string(self : GeoUnits) -> String {
 // ============ 地理位置命令 ============
 
 ///|
-pub async fn RedisClient::geoadd(
-  self : RedisClient,
+pub async fn Client::geoadd(
+  self : Client,
   key : String,
   longitude : String,
   latitude : String,
@@ -61,8 +61,8 @@ pub async fn RedisClient::geoadd(
 }
 
 ///|
-pub async fn RedisClient::geoadd_multiple(
-  self : RedisClient,
+pub async fn Client::geoadd_multiple(
+  self : Client,
   key : String,
   coordinates : Array[GeoCoordinates],
 ) -> RedisInt {
@@ -71,8 +71,8 @@ pub async fn RedisClient::geoadd_multiple(
 }
 
 ///|
-pub async fn RedisClient::geodist(
-  self : RedisClient,
+pub async fn Client::geodist(
+  self : Client,
   key : String,
   member1 : String,
   member2 : String,
@@ -81,8 +81,8 @@ pub async fn RedisClient::geodist(
 }
 
 ///|
-pub async fn RedisClient::geodist_unit(
-  self : RedisClient,
+pub async fn Client::geodist_unit(
+  self : Client,
   key : String,
   member1 : String,
   member2 : String,
@@ -94,8 +94,8 @@ pub async fn RedisClient::geodist_unit(
 }
 
 ///|
-pub async fn RedisClient::geohash(
-  self : RedisClient,
+pub async fn Client::geohash(
+  self : Client,
   key : String,
   members : Array[String],
 ) -> RedisArray {
@@ -104,8 +104,8 @@ pub async fn RedisClient::geohash(
 }
 
 ///|
-pub async fn RedisClient::geopos(
-  self : RedisClient,
+pub async fn Client::geopos(
+  self : Client,
   key : String,
   members : Array[String],
 ) -> RedisArray {
@@ -114,8 +114,8 @@ pub async fn RedisClient::geopos(
 }
 
 ///|
-pub async fn RedisClient::georadius(
-  self : RedisClient,
+pub async fn Client::georadius(
+  self : Client,
   key : String,
   longitude : String,
   latitude : String,
@@ -128,8 +128,8 @@ pub async fn RedisClient::georadius(
 }
 
 ///|
-pub async fn RedisClient::georadius_ro(
-  self : RedisClient,
+pub async fn Client::georadius_ro(
+  self : Client,
   key : String,
   longitude : String,
   latitude : String,
@@ -142,8 +142,8 @@ pub async fn RedisClient::georadius_ro(
 }
 
 ///|
-pub async fn RedisClient::georadiusbymember(
-  self : RedisClient,
+pub async fn Client::georadiusbymember(
+  self : Client,
   key : String,
   value : String,
   radius : String,
@@ -155,8 +155,8 @@ pub async fn RedisClient::georadiusbymember(
 }
 
 ///|
-pub async fn RedisClient::georadiusbymember_ro(
-  self : RedisClient,
+pub async fn Client::georadiusbymember_ro(
+  self : Client,
   key : String,
   value : String,
   radius : String,
@@ -168,8 +168,8 @@ pub async fn RedisClient::georadiusbymember_ro(
 }
 
 ///|
-pub async fn RedisClient::geosearch(
-  self : RedisClient,
+pub async fn Client::geosearch(
+  self : Client,
   key : String,
   member_ : String,
   radius : String,
@@ -189,8 +189,8 @@ pub async fn RedisClient::geosearch(
 }
 
 ///|
-pub async fn RedisClient::geosearch_box(
-  self : RedisClient,
+pub async fn Client::geosearch_box(
+  self : Client,
   key : String,
   coordinates : GeoCoordinates,
   search_box : GeoSearchByBox,
@@ -210,8 +210,8 @@ pub async fn RedisClient::geosearch_box(
 }
 
 ///|
-pub async fn RedisClient::geosearchstore(
-  self : RedisClient,
+pub async fn Client::geosearchstore(
+  self : Client,
   source : String,
   destination : String,
   member_ : String,
@@ -233,8 +233,8 @@ pub async fn RedisClient::geosearchstore(
 }
 
 ///|
-pub async fn RedisClient::geosearchstore_with_dist(
-  self : RedisClient,
+pub async fn Client::geosearchstore_with_dist(
+  self : Client,
   destination : String,
   source : String,
   member_ : String,
@@ -257,8 +257,8 @@ pub async fn RedisClient::geosearchstore_with_dist(
 }
 
 ///|
-pub async fn RedisClient::geosearch_with_dist(
-  self : RedisClient,
+pub async fn Client::geosearch_with_dist(
+  self : Client,
   key : String,
   member_ : String,
   radius : Double,
@@ -279,8 +279,8 @@ pub async fn RedisClient::geosearch_with_dist(
 }
 
 ///|
-pub async fn RedisClient::geosearchstore_box(
-  self : RedisClient,
+pub async fn Client::geosearchstore_box(
+  self : Client,
   destination : String,
   source : String,
   from_member : String,

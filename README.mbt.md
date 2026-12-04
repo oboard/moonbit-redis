@@ -29,7 +29,7 @@ async test "string_set_get" {
 ///|
 async test "ping" {
   @async.with_task_group(async fn(_root) {
-    let client = @redis.connect("localhost", port=6379)
+    let client = @redis.Client("localhost", port=6379)
     defer client.close()
     let pong = client.ping()
     assert_true(pong is Ok("PONG"))
@@ -45,7 +45,7 @@ established; failures raise `ConnectError` and close the connection.
 ///|
 async test "connect_with_auth" {
   @async.with_task_group(async fn(_root) {
-    let client = @redis.connect(
+    let client = @redis.Client(
       "localhost",
       port=6379,
       username="default",

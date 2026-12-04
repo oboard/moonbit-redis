@@ -1,5 +1,5 @@
 ///|
-pub struct RedisClient {
+pub struct Client {
   conn : @socket.Tcp
 }
 
@@ -13,6 +13,19 @@ pub(all) suberror ConnectError {
 }
 
 ///|
+#deprecated("Use `@redis.Client` instead of `@redis.Client` to create a RedisClient.")
+pub async fn connect(
+  host : StringView,
+  port~ : Int32 = 6379,
+  protocol? : @socket.IpProtocolPreference,
+  username? : String,
+  password? : String,
+  db? : Int32,
+) -> Client {
+  Client(host, port~, protocol?, username?, password?, db?)
+}
+
+///|
 /// 建立到 Redis 服务器的连接。
 ///
 /// 连接建立后可选地自动完成认证和选库：
@@ -22,17 +35,17 @@ pub(all) suberror ConnectError {
 /// - `db?`：提供时自动发送 `SELECT <db>` 切换到指定数据库。
 ///
 /// 认证或选库失败时会关闭连接并抛出 `ConnectError`。
-pub async fn connect(
+pub async fn Client::Client(
   host : StringView,
   port~ : Int32 = 6379,
   protocol? : @socket.IpProtocolPreference,
   username? : String,
   password? : String,
   db? : Int32,
-) -> RedisClient {
+) -> Client {
   let conn = @socket.Tcp::connect_to_host(host, port~, protocol?)
   conn.enable_keepalive()
-  let client : RedisClient = { conn, }
+  let client : Client = { conn, }
   if password is Some(password) {
     let args = match username {
       Some(username) => ["AUTH", username, password]
@@ -67,8 +80,8 @@ pub async fn connect(
 }
 
 ///|
-pub async fn RedisClient::send(
-  self : RedisClient,
+pub async fn Client::send(
+  self : Client,
   args : Array[String],
 ) -> RedisValue {
   // println(args)
@@ -88,7 +101,7 @@ pub async fn RedisClient::send(
 /// Read exactly one RESP2 reply: take the header line from the stream, then read a
 /// bulk body by its declared byte length instead of "whatever one socket read
 /// happens to return".
-async fn RedisClient::read_value(self : RedisClient) -> RedisValue {
+async fn Client::read_value(self : Client) -> RedisValue {
   match self.conn.read_until("\r\n") {
     None => Error("Connection closed")
     Some(line) =>
@@ -116,8 +129,8 @@ async fn RedisClient::read_value(self : RedisClient) -> RedisValue {
 ///|
 /// Read a bulk body: `$-1` is an absent value, otherwise exactly `len` bytes plus
 /// the trailing CRLF.
-async fn RedisClient::read_bulk(
-  self : RedisClient,
+async fn Client::read_bulk(
+  self : Client,
   len_text : String,
 ) -> RedisValue {
   match parse_int_opt(len_text) {
@@ -137,8 +150,8 @@ async fn RedisClient::read_bulk(
 
 ///|
 /// Read `count` nested replies, each framed on its own.
-async fn RedisClient::read_array(
-  self : RedisClient,
+async fn Client::read_array(
+  self : Client,
   count_text : String,
 ) -> RedisValue {
   match parse_int_opt(count_text) {
@@ -159,7 +172,7 @@ async fn RedisClient::read_array(
 ///|
 /// Return the payload of the next reply as text. Kept for source compatibility;
 /// `send` and `read_redis_value` give the framed, typed result.
-pub async fn RedisClient::read_response(self : RedisClient) -> String {
+pub async fn Client::read_response(self : Client) -> String {
   let value = self.read_value()
   match value {
     SimpleString(text) | BulkString(Some(text)) => text
@@ -172,24 +185,24 @@ pub async fn RedisClient::read_response(self : RedisClient) -> String {
 
 ///|
 /// 读取Redis响应并解析为RedisValue类型
-pub async fn RedisClient::read_redis_value(self : RedisClient) -> RedisValue {
+pub async fn Client::read_redis_value(self : Client) -> RedisValue {
   self.read_value()
 }
 
 ///|
-pub async fn RedisClient::write(self : RedisClient, data : String) -> Unit {
+pub async fn Client::write(self : Client, data : String) -> Unit {
   self.conn.write(data)
 }
 
 ///|
-pub async fn RedisClient::read(
-  self : RedisClient,
+pub async fn Client::read(
+  self : Client,
   buf : FixedArray[Byte],
 ) -> Int32 {
   self.conn.read(buf)
 }
 
 ///|
-pub fn RedisClient::close(self : RedisClient) -> Unit {
+pub fn Client::close(self : Client) -> Unit {
   self.conn.close()
 }

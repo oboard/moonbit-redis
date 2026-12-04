@@ -7,8 +7,8 @@ pub(all) struct ZAddMember {
 }
 
 ///|
-pub async fn RedisClient::zadd(
-  self : RedisClient,
+pub async fn Client::zadd(
+  self : Client,
   key : String,
   zadd_members : Array[ZAddMember],
 ) -> RedisInt {
@@ -21,8 +21,8 @@ pub async fn RedisClient::zadd(
 }
 
 ///|
-pub async fn RedisClient::zrem(
-  self : RedisClient,
+pub async fn Client::zrem(
+  self : Client,
   key : String,
   members : Array[String],
 ) -> RedisInt {
@@ -31,8 +31,8 @@ pub async fn RedisClient::zrem(
 }
 
 ///|
-pub async fn RedisClient::zrange(
-  self : RedisClient,
+pub async fn Client::zrange(
+  self : Client,
   key : String,
   start~ : String,
   stop~ : String,
@@ -41,8 +41,8 @@ pub async fn RedisClient::zrange(
 }
 
 ///|
-pub async fn RedisClient::zrangebyscore(
-  self : RedisClient,
+pub async fn Client::zrangebyscore(
+  self : Client,
   key : String,
   min~ : String,
   max~ : String,
@@ -51,8 +51,8 @@ pub async fn RedisClient::zrangebyscore(
 }
 
 ///|
-pub async fn RedisClient::zrangebylex(
-  self : RedisClient,
+pub async fn Client::zrangebylex(
+  self : Client,
   key : String,
   min~ : String,
   max~ : String,
@@ -61,8 +61,8 @@ pub async fn RedisClient::zrangebylex(
 }
 
 ///|
-pub async fn RedisClient::zrevrange(
-  self : RedisClient,
+pub async fn Client::zrevrange(
+  self : Client,
   key : String,
   start~ : String,
   stop~ : String,
@@ -71,8 +71,8 @@ pub async fn RedisClient::zrevrange(
 }
 
 ///|
-pub async fn RedisClient::zrevrangebyscore(
-  self : RedisClient,
+pub async fn Client::zrevrangebyscore(
+  self : Client,
   key : String,
   max~ : String,
   min~ : String,
@@ -81,8 +81,8 @@ pub async fn RedisClient::zrevrangebyscore(
 }
 
 ///|
-pub async fn RedisClient::zrevrangebylex(
-  self : RedisClient,
+pub async fn Client::zrevrangebylex(
+  self : Client,
   key : String,
   max~ : String,
   min~ : String,
@@ -91,8 +91,8 @@ pub async fn RedisClient::zrevrangebylex(
 }
 
 ///|
-pub async fn RedisClient::zrangestore(
-  self : RedisClient,
+pub async fn Client::zrangestore(
+  self : Client,
   dst : String,
   src : String,
   min~ : String,
@@ -102,8 +102,8 @@ pub async fn RedisClient::zrangestore(
 }
 
 ///|
-pub async fn RedisClient::zscore(
-  self : RedisClient,
+pub async fn Client::zscore(
+  self : Client,
   key : String,
   value : String,
 ) -> RedisString {
@@ -111,8 +111,8 @@ pub async fn RedisClient::zscore(
 }
 
 ///|
-pub async fn RedisClient::zmscore(
-  self : RedisClient,
+pub async fn Client::zmscore(
+  self : Client,
   key : String,
   members : Array[String],
 ) -> RedisArray {
@@ -121,13 +121,13 @@ pub async fn RedisClient::zmscore(
 }
 
 ///|
-pub async fn RedisClient::zcard(self : RedisClient, key : String) -> RedisInt {
+pub async fn Client::zcard(self : Client, key : String) -> RedisInt {
   self.send(["ZCARD", key]).to_int()
 }
 
 ///|
-pub async fn RedisClient::zcount(
-  self : RedisClient,
+pub async fn Client::zcount(
+  self : Client,
   key : String,
   min~ : String,
   max~ : String,
@@ -136,8 +136,8 @@ pub async fn RedisClient::zcount(
 }
 
 ///|
-pub async fn RedisClient::zlexcount(
-  self : RedisClient,
+pub async fn Client::zlexcount(
+  self : Client,
   key : String,
   min~ : String,
   max~ : String,
@@ -146,8 +146,8 @@ pub async fn RedisClient::zlexcount(
 }
 
 ///|
-pub async fn RedisClient::zrank(
-  self : RedisClient,
+pub async fn Client::zrank(
+  self : Client,
   key : String,
   value : String,
 ) -> RedisInt {
@@ -155,8 +155,8 @@ pub async fn RedisClient::zrank(
 }
 
 ///|
-pub async fn RedisClient::zrevrank(
-  self : RedisClient,
+pub async fn Client::zrevrank(
+  self : Client,
   key : String,
   value : String,
 ) -> RedisInt {
@@ -164,8 +164,8 @@ pub async fn RedisClient::zrevrank(
 }
 
 ///|
-pub async fn RedisClient::zincrby(
-  self : RedisClient,
+pub async fn Client::zincrby(
+  self : Client,
   key : String,
   increment~ : String,
   value~ : String,
@@ -174,24 +174,24 @@ pub async fn RedisClient::zincrby(
 }
 
 ///|
-pub async fn RedisClient::zpopmax(
-  self : RedisClient,
+pub async fn Client::zpopmax(
+  self : Client,
   key : String,
 ) -> RedisString {
   self.send(["ZPOPMAX", key]).to_string()
 }
 
 ///|
-pub async fn RedisClient::zpopmin(
-  self : RedisClient,
+pub async fn Client::zpopmin(
+  self : Client,
   key : String,
 ) -> RedisString {
   self.send(["ZPOPMIN", key]).to_string()
 }
 
 ///|
-pub async fn RedisClient::bzpopmax(
-  self : RedisClient,
+pub async fn Client::bzpopmax(
+  self : Client,
   keys : Array[String],
   timeout : String,
 ) -> RedisString {
@@ -200,8 +200,8 @@ pub async fn RedisClient::bzpopmax(
 }
 
 ///|
-pub async fn RedisClient::bzpopmin(
-  self : RedisClient,
+pub async fn Client::bzpopmin(
+  self : Client,
   keys : Array[String],
   timeout : String,
 ) -> RedisString {
@@ -210,16 +210,16 @@ pub async fn RedisClient::bzpopmin(
 }
 
 ///|
-pub async fn RedisClient::zrandmember(
-  self : RedisClient,
+pub async fn Client::zrandmember(
+  self : Client,
   key : String,
 ) -> RedisString {
   self.send(["ZRANDMEMBER", key]).to_string()
 }
 
 ///|
-pub async fn RedisClient::zremrangebyrank(
-  self : RedisClient,
+pub async fn Client::zremrangebyrank(
+  self : Client,
   key : String,
   start : String,
   stop : String,
@@ -228,8 +228,8 @@ pub async fn RedisClient::zremrangebyrank(
 }
 
 ///|
-pub async fn RedisClient::zremrangebyscore(
-  self : RedisClient,
+pub async fn Client::zremrangebyscore(
+  self : Client,
   key : String,
   min : String,
   max : String,
@@ -238,8 +238,8 @@ pub async fn RedisClient::zremrangebyscore(
 }
 
 ///|
-pub async fn RedisClient::zremrangebylex(
-  self : RedisClient,
+pub async fn Client::zremrangebylex(
+  self : Client,
   key : String,
   min : String,
   max : String,
@@ -248,8 +248,8 @@ pub async fn RedisClient::zremrangebylex(
 }
 
 ///|
-pub async fn RedisClient::zunion(
-  self : RedisClient,
+pub async fn Client::zunion(
+  self : Client,
   numkeys : String,
   keys : Array[String],
 ) -> RedisArray {
@@ -258,8 +258,8 @@ pub async fn RedisClient::zunion(
 }
 
 ///|
-pub async fn RedisClient::zunionstore(
-  self : RedisClient,
+pub async fn Client::zunionstore(
+  self : Client,
   destination : String,
   numkeys : String,
   keys : Array[String],
@@ -269,8 +269,8 @@ pub async fn RedisClient::zunionstore(
 }
 
 ///|
-pub async fn RedisClient::zinter(
-  self : RedisClient,
+pub async fn Client::zinter(
+  self : Client,
   numkeys : String,
   keys : Array[String],
 ) -> RedisArray {
@@ -279,8 +279,8 @@ pub async fn RedisClient::zinter(
 }
 
 ///|
-pub async fn RedisClient::zintercard(
-  self : RedisClient,
+pub async fn Client::zintercard(
+  self : Client,
   numkeys : String,
   keys : Array[String],
 ) -> RedisInt {
@@ -289,8 +289,8 @@ pub async fn RedisClient::zintercard(
 }
 
 ///|
-pub async fn RedisClient::zinterstore(
-  self : RedisClient,
+pub async fn Client::zinterstore(
+  self : Client,
   destination : String,
   numkeys : String,
   keys : Array[String],
@@ -300,8 +300,8 @@ pub async fn RedisClient::zinterstore(
 }
 
 ///|
-pub async fn RedisClient::zdiff(
-  self : RedisClient,
+pub async fn Client::zdiff(
+  self : Client,
   numkeys : String,
   keys : Array[String],
 ) -> RedisArray {
@@ -310,8 +310,8 @@ pub async fn RedisClient::zdiff(
 }
 
 ///|
-pub async fn RedisClient::zdiffstore(
-  self : RedisClient,
+pub async fn Client::zdiffstore(
+  self : Client,
   destination : String,
   numkeys : String,
   keys : Array[String],
@@ -321,8 +321,8 @@ pub async fn RedisClient::zdiffstore(
 }
 
 ///|
-pub async fn RedisClient::zmpop(
-  self : RedisClient,
+pub async fn Client::zmpop(
+  self : Client,
   numkeys : String,
   keys : Array[String],
   value : String,
@@ -332,8 +332,8 @@ pub async fn RedisClient::zmpop(
 }
 
 ///|
-pub async fn RedisClient::bzmpop(
-  self : RedisClient,
+pub async fn Client::bzmpop(
+  self : Client,
   timeout : String,
   numkeys : String,
   keys : Array[String],
@@ -348,8 +348,8 @@ pub async fn RedisClient::bzmpop(
 }
 
 ///|
-pub async fn RedisClient::zscan(
-  self : RedisClient,
+pub async fn Client::zscan(
+  self : Client,
   key : String,
   cursor : String,
 ) -> RedisArray {

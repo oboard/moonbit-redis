@@ -2,8 +2,8 @@
 
 ///|
 /// 添加条目到流
-pub async fn RedisClient::xadd(
-  self : RedisClient,
+pub async fn Client::xadd(
+  self : Client,
   key : String,
   id : String,
   field_values : Map[String, String],
@@ -19,8 +19,8 @@ pub async fn RedisClient::xadd(
 
 ///|
 /// 读取流条目
-pub async fn RedisClient::xread(
-  self : RedisClient,
+pub async fn Client::xread(
+  self : Client,
   count? : Int32,
   block? : Int32,
   streams : Array[(String, String)],
@@ -39,8 +39,8 @@ pub async fn RedisClient::xread(
 
 ///|
 /// 范围查询流条目
-pub async fn RedisClient::xrange(
-  self : RedisClient,
+pub async fn Client::xrange(
+  self : Client,
   key : String,
   start~ : String,
   end~ : String,
@@ -55,8 +55,8 @@ pub async fn RedisClient::xrange(
 
 ///|
 /// 反向范围查询流条目
-pub async fn RedisClient::xrevrange(
-  self : RedisClient,
+pub async fn Client::xrevrange(
+  self : Client,
   key : String,
   end~ : String,
   start~ : String,
@@ -71,14 +71,14 @@ pub async fn RedisClient::xrevrange(
 
 ///|
 /// 获取流长度
-pub async fn RedisClient::xlen(self : RedisClient, key : String) -> RedisInt {
+pub async fn Client::xlen(self : Client, key : String) -> RedisInt {
   self.send(["XLEN", key]).to_int()
 }
 
 ///|
 /// 删除流条目
-pub async fn RedisClient::xdel(
-  self : RedisClient,
+pub async fn Client::xdel(
+  self : Client,
   key : String,
   ids : Array[String],
 ) -> RedisInt {
@@ -107,8 +107,8 @@ impl Show for XTrimStrategy with fn to_string(self) {
 
 ///|
 /// 修剪流
-pub async fn RedisClient::xtrim(
-  self : RedisClient,
+pub async fn Client::xtrim(
+  self : Client,
   key : String,
   strategy~ : XTrimStrategy,
   threshold~ : Int64,
@@ -140,8 +140,8 @@ pub async fn RedisClient::xtrim(
 
 ///|
 /// 创建消费者组
-pub async fn RedisClient::xgroup_create(
-  self : RedisClient,
+pub async fn Client::xgroup_create(
+  self : Client,
   key : String,
   group : String,
   id : String,
@@ -156,8 +156,8 @@ pub async fn RedisClient::xgroup_create(
 
 ///|
 /// 销毁消费者组
-pub async fn RedisClient::xgroup_destroy(
-  self : RedisClient,
+pub async fn Client::xgroup_destroy(
+  self : Client,
   key : String,
   group : String,
 ) -> RedisInt {
@@ -166,8 +166,8 @@ pub async fn RedisClient::xgroup_destroy(
 
 ///|
 /// 创建消费者
-pub async fn RedisClient::xgroup_createconsumer(
-  self : RedisClient,
+pub async fn Client::xgroup_createconsumer(
+  self : Client,
   key : String,
   group : String,
   consumer : String,
@@ -177,8 +177,8 @@ pub async fn RedisClient::xgroup_createconsumer(
 
 ///|
 /// 删除消费者
-pub async fn RedisClient::xgroup_delconsumer(
-  self : RedisClient,
+pub async fn Client::xgroup_delconsumer(
+  self : Client,
   key : String,
   group : String,
   consumer : String,
@@ -188,8 +188,8 @@ pub async fn RedisClient::xgroup_delconsumer(
 
 ///|
 /// 设置消费者组ID
-pub async fn RedisClient::xgroup_setid(
-  self : RedisClient,
+pub async fn Client::xgroup_setid(
+  self : Client,
   key : String,
   group : String,
   id : String,
@@ -199,8 +199,8 @@ pub async fn RedisClient::xgroup_setid(
 
 ///|
 /// 消费者组读取
-pub async fn RedisClient::xreadgroup(
-  self : RedisClient,
+pub async fn Client::xreadgroup(
+  self : Client,
   group : String,
   consumer : String,
   count? : Int32,
@@ -225,8 +225,8 @@ pub async fn RedisClient::xreadgroup(
 
 ///|
 /// 确认消息
-pub async fn RedisClient::xack(
-  self : RedisClient,
+pub async fn Client::xack(
+  self : Client,
   key : String,
   group : String,
   ids : Array[String],
@@ -237,8 +237,8 @@ pub async fn RedisClient::xack(
 
 ///|
 /// 查看待处理消息
-pub async fn RedisClient::xpending(
-  self : RedisClient,
+pub async fn Client::xpending(
+  self : Client,
   key : String,
   group : String,
 ) -> RedisArray {
@@ -247,8 +247,8 @@ pub async fn RedisClient::xpending(
 
 ///|
 /// 查看待处理消息详情
-pub async fn RedisClient::xpending_range(
-  self : RedisClient,
+pub async fn Client::xpending_range(
+  self : Client,
   key : String,
   group : String,
   start~ : String,
@@ -265,8 +265,8 @@ pub async fn RedisClient::xpending_range(
 
 ///|
 /// 声明消息
-pub async fn RedisClient::xclaim(
-  self : RedisClient,
+pub async fn Client::xclaim(
+  self : Client,
   key : String,
   group : String,
   consumer : String,
@@ -279,8 +279,8 @@ pub async fn RedisClient::xclaim(
 
 ///|
 /// 自动声明消息
-pub async fn RedisClient::xautoclaim(
-  self : RedisClient,
+pub async fn Client::xautoclaim(
+  self : Client,
   key : String,
   group : String,
   consumer : String,
@@ -304,8 +304,8 @@ pub async fn RedisClient::xautoclaim(
 
 ///|
 /// 获取流信息
-pub async fn RedisClient::xinfo_stream(
-  self : RedisClient,
+pub async fn Client::xinfo_stream(
+  self : Client,
   key : String,
 ) -> RedisArray {
   self.send(["XINFO", "STREAM", key]).to_array()
@@ -313,8 +313,8 @@ pub async fn RedisClient::xinfo_stream(
 
 ///|
 /// 获取消费者组信息
-pub async fn RedisClient::xinfo_groups(
-  self : RedisClient,
+pub async fn Client::xinfo_groups(
+  self : Client,
   key : String,
 ) -> RedisArray {
   self.send(["XINFO", "GROUPS", key]).to_array()
@@ -322,8 +322,8 @@ pub async fn RedisClient::xinfo_groups(
 
 ///|
 /// 获取消费者信息
-pub async fn RedisClient::xinfo_consumers(
-  self : RedisClient,
+pub async fn Client::xinfo_consumers(
+  self : Client,
   key : String,
   group : String,
 ) -> RedisArray {

@@ -3,8 +3,8 @@
 ///|
 /// 发布消息到指定频道
 /// 返回接收到消息的订阅者数量
-pub async fn RedisClient::publish(
-  self : RedisClient,
+pub async fn Client::publish(
+  self : Client,
   channel : String,
   message : String,
 ) -> RedisInt {
@@ -14,8 +14,8 @@ pub async fn RedisClient::publish(
 ///|
 /// 订阅一个或多个频道
 /// 返回订阅确认信息数组
-pub async fn RedisClient::subscribe(
-  self : RedisClient,
+pub async fn Client::subscribe(
+  self : Client,
   channels : Array[String],
 ) -> RedisArray {
   let args = ["SUBSCRIBE", ..channels]
@@ -25,8 +25,8 @@ pub async fn RedisClient::subscribe(
 ///|
 /// 取消订阅频道
 /// 如果不指定频道，则取消所有订阅
-pub async fn RedisClient::unsubscribe(
-  self : RedisClient,
+pub async fn Client::unsubscribe(
+  self : Client,
   channels? : Array[String],
 ) -> RedisArray {
   let args = match channels {
@@ -39,8 +39,8 @@ pub async fn RedisClient::unsubscribe(
 ///|
 /// 订阅一个或多个模式
 /// 返回模式订阅确认信息数组
-pub async fn RedisClient::psubscribe(
-  self : RedisClient,
+pub async fn Client::psubscribe(
+  self : Client,
   patterns : Array[String],
 ) -> RedisArray {
   let args = ["PSUBSCRIBE", ..patterns]
@@ -50,8 +50,8 @@ pub async fn RedisClient::psubscribe(
 ///|
 /// 取消订阅模式
 /// 如果不指定模式，则取消所有模式订阅
-pub async fn RedisClient::punsubscribe(
-  self : RedisClient,
+pub async fn Client::punsubscribe(
+  self : Client,
   patterns? : Array[String],
 ) -> RedisArray {
   let args = match patterns {
@@ -64,8 +64,8 @@ pub async fn RedisClient::punsubscribe(
 ///|
 /// 查看订阅与发布系统状态
 /// PUBSUB CHANNELS [pattern] - 列出当前活跃频道
-pub async fn RedisClient::pubsub_channels(
-  self : RedisClient,
+pub async fn Client::pubsub_channels(
+  self : Client,
   pattern? : String,
 ) -> RedisArray {
   let args = match pattern {
@@ -78,8 +78,8 @@ pub async fn RedisClient::pubsub_channels(
 ///|
 /// 查看订阅与发布系统状态
 /// PUBSUB NUMSUB [channel [channel ...]] - 返回频道订阅者数量
-pub async fn RedisClient::pubsub_numsub(
-  self : RedisClient,
+pub async fn Client::pubsub_numsub(
+  self : Client,
   channels? : Array[String],
 ) -> RedisArray {
   let args = match channels {
@@ -92,15 +92,15 @@ pub async fn RedisClient::pubsub_numsub(
 ///|
 /// 查看订阅与发布系统状态
 /// PUBSUB NUMPAT - 返回模式订阅数量
-pub async fn RedisClient::pubsub_numpat(self : RedisClient) -> RedisInt {
+pub async fn Client::pubsub_numpat(self : Client) -> RedisInt {
   self.send(["PUBSUB", "NUMPAT"]).to_int()
 }
 
 ///|
 /// 查看订阅与发布系统状态
 /// PUBSUB SHARDCHANNELS [pattern] - 列出分片频道
-pub async fn RedisClient::pubsub_shardchannels(
-  self : RedisClient,
+pub async fn Client::pubsub_shardchannels(
+  self : Client,
   pattern? : String,
 ) -> RedisArray {
   let args = match pattern {
@@ -113,8 +113,8 @@ pub async fn RedisClient::pubsub_shardchannels(
 ///|
 /// 查看订阅与发布系统状态
 /// PUBSUB SHARDNUMSUB [channel [channel ...]] - 返回分片频道订阅者数量
-pub async fn RedisClient::pubsub_shardnumsub(
-  self : RedisClient,
+pub async fn Client::pubsub_shardnumsub(
+  self : Client,
   channels? : Array[String],
 ) -> RedisArray {
   let args = match channels {
@@ -127,8 +127,8 @@ pub async fn RedisClient::pubsub_shardnumsub(
 ///|
 /// 发布消息到分片频道
 /// 返回接收到消息的订阅者数量
-pub async fn RedisClient::spublish(
-  self : RedisClient,
+pub async fn Client::spublish(
+  self : Client,
   channel : String,
   message : String,
 ) -> RedisInt {
@@ -138,8 +138,8 @@ pub async fn RedisClient::spublish(
 ///|
 /// 订阅分片频道
 /// 返回订阅确认信息数组
-pub async fn RedisClient::ssubscribe(
-  self : RedisClient,
+pub async fn Client::ssubscribe(
+  self : Client,
   channels : Array[String],
 ) -> RedisArray {
   let args = ["SSUBSCRIBE", ..channels]
@@ -149,8 +149,8 @@ pub async fn RedisClient::ssubscribe(
 ///|
 /// 取消订阅分片频道
 /// 如果不指定频道，则取消所有分片频道订阅
-pub async fn RedisClient::sunsubscribe(
-  self : RedisClient,
+pub async fn Client::sunsubscribe(
+  self : Client,
   channels? : Array[String],
 ) -> RedisArray {
   let args = match channels {

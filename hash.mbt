@@ -1,8 +1,8 @@
 // ============ 哈希命令 ============
 
 ///|
-pub async fn RedisClient::hset(
-  self : RedisClient,
+pub async fn Client::hset(
+  self : Client,
   key : String,
   field : String,
   value : String,
@@ -11,8 +11,8 @@ pub async fn RedisClient::hset(
 }
 
 ///|
-pub async fn RedisClient::hget(
-  self : RedisClient,
+pub async fn Client::hget(
+  self : Client,
   key : String,
   field : String,
 ) -> RedisString {
@@ -20,8 +20,8 @@ pub async fn RedisClient::hget(
 }
 
 ///|
-pub async fn RedisClient::hdel(
-  self : RedisClient,
+pub async fn Client::hdel(
+  self : Client,
   key : String,
   fields : Array[String],
 ) -> RedisInt {
@@ -30,18 +30,18 @@ pub async fn RedisClient::hdel(
 }
 
 ///|
-pub async fn RedisClient::hkeys(self : RedisClient, key : String) -> RedisArray {
+pub async fn Client::hkeys(self : Client, key : String) -> RedisArray {
   self.send(["HKEYS", key]).to_array()
 }
 
 ///|
-pub async fn RedisClient::hvals(self : RedisClient, key : String) -> RedisArray {
+pub async fn Client::hvals(self : Client, key : String) -> RedisArray {
   self.send(["HVALS", key]).to_array()
 }
 
 ///|
-pub async fn RedisClient::hgetall(
-  self : RedisClient,
+pub async fn Client::hgetall(
+  self : Client,
   key : String,
 ) -> RedisHash {
   let redis_value = self.send(["HGETALL", key])
@@ -61,8 +61,8 @@ pub async fn RedisClient::hgetall(
 }
 
 ///|
-pub async fn RedisClient::hexists(
-  self : RedisClient,
+pub async fn Client::hexists(
+  self : Client,
   key : String,
   field : String,
 ) -> RedisBool {
@@ -70,6 +70,6 @@ pub async fn RedisClient::hexists(
 }
 
 ///|
-pub async fn RedisClient::hlen(self : RedisClient, key : String) -> RedisInt {
+pub async fn Client::hlen(self : Client, key : String) -> RedisInt {
   self.send(["HLEN", key]).to_int()
 }
