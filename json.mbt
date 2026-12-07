@@ -214,3 +214,75 @@ pub async fn Client::json_debug(
 ) -> RedisString {
   self.send(["JSON.DEBUG", subcommand, key, path]).to_string()
 }
+
+///|
+/// JSON.DEBUG MEMORY - 获取JSON值的内存占用
+pub async fn Client::json_debug_memory(
+  self : Client,
+  key : String,
+  path? : String,
+) -> RedisInt {
+  let args = match path {
+    Some(p) => ["JSON.DEBUG", "MEMORY", key, p]
+    None => ["JSON.DEBUG", "MEMORY", key]
+  }
+  self.send(args).to_int()
+}
+
+///|
+/// JSON.ARRINDEX - 查找元素在JSON数组中的索引
+pub async fn Client::json_arrindex(
+  self : Client,
+  key : String,
+  path : String,
+  value : String,
+  start? : Int32,
+  stop? : Int32,
+) -> RedisInt {
+  let args = ["JSON.ARRINDEX", key, path, value]
+  if start is Some(s) {
+    args.push(s.to_string())
+    if stop is Some(e) {
+      args.push(e.to_string())
+    }
+  }
+  self.send(args).to_int()
+}
+
+///|
+/// JSON.MERGE - 合并JSON值到指定路径
+pub async fn Client::json_merge(
+  self : Client,
+  key : String,
+  path : String,
+  value : String,
+) -> RedisString {
+  self.send(["JSON.MERGE", key, path, value]).to_string()
+}
+
+///|
+/// JSON.MGET - 批量获取多个键的JSON值
+pub async fn Client::json_mget(
+  self : Client,
+  keys : Array[String],
+  path : String,
+) -> RedisArray {
+  let args = ["JSON.MGET", ..keys, path]
+  self.send(args).to_array()
+}
+
+///|
+/// JSON.MSET - 批量设置多个键的JSON值
+pub async fn Client::json_mset(
+  self : Client,
+  triplets : Array[(String, String, String)],
+) -> RedisString {
+  let args = ["JSON.MSET"]
+  for triplet in triplets {
+    let (key, path, value) = triplet
+    args.push(key)
+    args.push(path)
+    args.push(value)
+  }
+  self.send(args).to_string()
+}

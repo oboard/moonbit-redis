@@ -115,6 +115,15 @@ pub async fn Client::client_setname(
 }
 
 ///|
+pub async fn Client::client_setinfo(
+  self : Client,
+  attr : String,
+  value : String,
+) -> RedisString {
+  self.send(["CLIENT", "SETINFO", attr, value]).to_string()
+}
+
+///|
 pub async fn Client::client_tracking(
   self : Client,
   mode : String,

@@ -278,3 +278,131 @@ pub async fn Client::sync(self : Client) -> RedisValue {
 pub async fn Client::time(self : Client) -> RedisValue {
   self.send(["TIME"])
 }
+
+///|
+pub async fn Client::acl_cat(self : Client, category? : String) -> RedisValue {
+  let args = match category {
+    Some(cat) => ["ACL", "CAT", cat]
+    None => ["ACL", "CAT"]
+  }
+  self.send(args)
+}
+
+///|
+pub async fn Client::acl_deluser(
+  self : Client,
+  usernames : Array[String],
+) -> RedisInt {
+  let args = ["ACL", "DELUSER", ..usernames]
+  self.send(args).to_int()
+}
+
+///|
+pub async fn Client::acl_dryrun(
+  self : Client,
+  username : String,
+  command : Array[String],
+) -> RedisString {
+  let args = ["ACL", "DRYRUN", username, ..command]
+  self.send(args).to_string()
+}
+
+///|
+pub async fn Client::acl_genpass(self : Client, bits? : Int32) -> RedisString {
+  let args = match bits {
+    Some(b) => ["ACL", "GENPASS", b.to_string()]
+    None => ["ACL", "GENPASS"]
+  }
+  self.send(args).to_string()
+}
+
+///|
+pub async fn Client::acl_getuser(
+  self : Client,
+  username : String,
+) -> RedisValue {
+  self.send(["ACL", "GETUSER", username])
+}
+
+///|
+pub async fn Client::acl_list(self : Client) -> RedisArray {
+  self.send(["ACL", "LIST"]).to_array()
+}
+
+///|
+pub async fn Client::acl_load(self : Client) -> RedisString {
+  self.send(["ACL", "LOAD"]).to_string()
+}
+
+///|
+pub async fn Client::acl_log(
+  self : Client,
+  count? : Int32,
+  reset~ : Bool = false,
+) -> RedisValue {
+  let args = ["ACL", "LOG"]
+  if reset {
+    args.push("RESET")
+  } else if count is Some(c) {
+    args.push(c.to_string())
+  }
+  self.send(args)
+}
+
+///|
+pub async fn Client::acl_save(self : Client) -> RedisString {
+  self.send(["ACL", "SAVE"]).to_string()
+}
+
+///|
+pub async fn Client::acl_setuser(
+  self : Client,
+  username : String,
+  rules : Array[String],
+) -> RedisString {
+  let args = ["ACL", "SETUSER", username, ..rules]
+  self.send(args).to_string()
+}
+
+///|
+pub async fn Client::acl_users(self : Client) -> RedisArray {
+  self.send(["ACL", "USERS"]).to_array()
+}
+
+///|
+pub async fn Client::acl_whoami(self : Client) -> RedisString {
+  self.send(["ACL", "WHOAMI"]).to_string()
+}
+
+///|
+pub async fn Client::failover(
+  self : Client,
+  args? : Array[String],
+) -> RedisValue {
+  let cmd = match args {
+    Some(extra) => ["FAILOVER", ..extra]
+    None => ["FAILOVER"]
+  }
+  self.send(cmd)
+}
+
+///|
+pub async fn Client::latency_histogram(
+  self : Client,
+  commands? : Array[String],
+) -> RedisValue {
+  let args = match commands {
+    Some(cmds) => ["LATENCY", "HISTOGRAM", ..cmds]
+    None => ["LATENCY", "HISTOGRAM"]
+  }
+  self.send(args)
+}
+
+///|
+pub async fn Client::lolwut(self : Client, version? : Int32) -> RedisString {
+  let args = match version {
+    Some(v) => ["LOLWUT", "VERSION", v.to_string()]
+    None => ["LOLWUT"]
+  }
+  self.send(args).to_string()
+}

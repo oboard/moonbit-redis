@@ -86,9 +86,9 @@ pub async fn Client::sdiffstore(
 }
 
 ///|
-pub async fn Client::sinter(self : Client, keys : Array[String]) -> RedisInt {
+pub async fn Client::sinter(self : Client, keys : Array[String]) -> RedisArray {
   let args = ["SINTER", ..keys]
-  self.send(args).to_int()
+  self.send(args).to_array()
 }
 
 ///|
@@ -112,9 +112,9 @@ pub async fn Client::sinterstore(
 }
 
 ///|
-pub async fn Client::sunion(self : Client, keys : Array[String]) -> RedisInt {
+pub async fn Client::sunion(self : Client, keys : Array[String]) -> RedisArray {
   let args = ["SUNION", ..keys]
-  self.send(args).to_int()
+  self.send(args).to_array()
 }
 
 ///|
@@ -137,10 +137,12 @@ pub async fn Client::sscan(
 ) -> RedisArray {
   let args = ["SSCAN", key, cursor.to_string()]
   if match_pattern is Some(m) {
-    args.push("MATCH \{m}")
+    args.push("MATCH")
+    args.push(m)
   }
   if count is Some(c) {
-    args.push("COUNT \{c}")
+    args.push("COUNT")
+    args.push(c.to_string())
   }
   self.send(args).to_array()
 }

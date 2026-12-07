@@ -227,7 +227,7 @@ pub fn RedisValue::to_stream_message_array(
 /// 将RedisValue转换为具体类型
 pub fn RedisValue::to_bulk_string(self : RedisValue) -> RedisBulkString {
   match self {
-    BulkString(Some(s)) => Ok(Some(s))
+    BulkString(s) => Ok(s)
     Error(e) => Err(e)
     _ => Err("Type mismatch: expected string")
   }

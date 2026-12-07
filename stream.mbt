@@ -323,3 +323,59 @@ pub async fn Client::xinfo_consumers(
 ) -> RedisArray {
   self.send(["XINFO", "CONSUMERS", key, group]).to_array()
 }
+
+///|
+/// 设置流的最后生成ID
+pub async fn Client::xsetid(
+  self : Client,
+  key : String,
+  last_id : String,
+  entries_added? : Int64,
+  max_deleted_id? : String,
+) -> RedisString {
+  let args = ["XSETID", key, last_id]
+  if entries_added is Some(n) {
+    args.append(["ENTRIESADDED", n.to_string()])
+  }
+  if max_deleted_id is Some(id) {
+    args.append(["MAXDELETEDID", id])
+  }
+  self.send(args).to_string()
+}
+
+///|
+/// 确认并删除流条目
+pub async fn Client::xackdel(
+  self : Client,
+  key : String,
+  group : String,
+  ids : Array[String],
+  mode? : String,
+) -> RedisArray {
+  let args = ["XACKDEL", key, group]
+  if mode is Some(m) {
+    args.push(m)
+  }
+  args.push("IDS")
+  args.push(ids.length().to_string())
+  args.append(ids)
+  self.send(args).to_array()
+}
+
+///|
+/// 带引用模式删除流条目
+pub async fn Client::xdelex(
+  self : Client,
+  key : String,
+  ids : Array[String],
+  mode? : String,
+) -> RedisArray {
+  let args = ["XDELEX", key]
+  if mode is Some(m) {
+    args.push(m)
+  }
+  args.push("IDS")
+  args.push(ids.length().to_string())
+  args.append(ids)
+  self.send(args).to_array()
+}

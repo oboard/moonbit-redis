@@ -55,7 +55,20 @@ pub struct Client {
   // private fields
 }
 pub async fn Client::Client(&RedisHost, port? : Int32, protocol? : @socket.IpProtocolPreference, username? : String, password? : String, db? : Int32) -> Self
+pub async fn Client::acl_cat(Self, category? : String) -> RedisValue
+pub async fn Client::acl_deluser(Self, Array[String]) -> Result[Int32, String]
+pub async fn Client::acl_dryrun(Self, String, Array[String]) -> Result[String, String]
+pub async fn Client::acl_genpass(Self, bits? : Int32) -> Result[String, String]
+pub async fn Client::acl_getuser(Self, String) -> RedisValue
+pub async fn Client::acl_list(Self) -> Result[Array[String], String]
+pub async fn Client::acl_load(Self) -> Result[String, String]
+pub async fn Client::acl_log(Self, count? : Int32, reset? : Bool) -> RedisValue
+pub async fn Client::acl_save(Self) -> Result[String, String]
+pub async fn Client::acl_setuser(Self, String, Array[String]) -> Result[String, String]
+pub async fn Client::acl_users(Self) -> Result[Array[String], String]
+pub async fn Client::acl_whoami(Self) -> Result[String, String]
 pub async fn Client::append(Self, String, String) -> Result[Int32, String]
+pub async fn Client::asking(Self) -> Result[String, String]
 pub async fn Client::auth(Self, String) -> Result[String, String]
 pub async fn Client::auth_username(Self, String, String) -> Result[String, String]
 pub async fn Client::bgrewriteaof(Self) -> RedisValue
@@ -86,6 +99,7 @@ pub async fn Client::client_no_evict(Self, String) -> Result[String, String]
 pub async fn Client::client_no_touch(Self, String) -> Result[String, String]
 pub async fn Client::client_pause(Self, String) -> Result[String, String]
 pub async fn Client::client_reply(Self, String) -> Result[String, String]
+pub async fn Client::client_setinfo(Self, String, String) -> Result[String, String]
 pub async fn Client::client_setname(Self, String) -> Result[String, String]
 pub async fn Client::client_tracking(Self, String) -> Result[String, String]
 pub async fn Client::client_trackinginfo(Self) -> Result[Array[String], String]
@@ -138,14 +152,31 @@ pub async fn Client::debug_segfault(Self) -> RedisValue
 pub async fn Client::decr(Self, String) -> Result[Int32, String]
 pub async fn Client::decrby(Self, String, String) -> Result[Int32, String]
 pub async fn Client::del(Self, Array[String]) -> Result[Int32, String]
+pub async fn Client::discard(Self) -> Result[String, String]
 pub async fn Client::dump(Self, String) -> Result[String?, String]
 pub async fn Client::echo(Self, String) -> Result[String, String]
+pub async fn Client::eval(Self, String, Array[String], Array[String]) -> RedisValue
+pub async fn Client::eval_ro(Self, String, Array[String], Array[String]) -> RedisValue
+pub async fn Client::evalsha(Self, String, Array[String], Array[String]) -> RedisValue
+pub async fn Client::evalsha_ro(Self, String, Array[String], Array[String]) -> RedisValue
+pub async fn Client::exec(Self) -> RedisValue
 pub async fn Client::exists(Self, Array[String]) -> Result[Int32, String]
 pub async fn Client::expire(Self, String, String) -> Result[Int32, String]
 pub async fn Client::expireat(Self, String, String) -> Result[Int32, String]
 pub async fn Client::expiretime(Self, String) -> Result[Int32, String]
+pub async fn Client::failover(Self, args? : Array[String]) -> RedisValue
+pub async fn Client::fcall(Self, String, Array[String], Array[String]) -> RedisValue
+pub async fn Client::fcall_ro(Self, String, Array[String], Array[String]) -> RedisValue
 pub async fn Client::flushall(Self) -> Result[String, String]
 pub async fn Client::flushdb(Self) -> Result[String, String]
+pub async fn Client::function_delete(Self, String) -> Result[String, String]
+pub async fn Client::function_dump(Self) -> Result[String?, String]
+pub async fn Client::function_flush(Self, mode? : String) -> Result[String, String]
+pub async fn Client::function_kill(Self) -> Result[String, String]
+pub async fn Client::function_list(Self, libraryname? : String, withcode? : Bool) -> RedisValue
+pub async fn Client::function_load(Self, String, replace? : Bool) -> Result[String, String]
+pub async fn Client::function_restore(Self, String, policy? : String) -> Result[String, String]
+pub async fn Client::function_stats(Self) -> RedisValue
 pub async fn Client::geoadd(Self, String, String, String, String) -> Result[Int32, String]
 pub async fn Client::geoadd_multiple(Self, String, Array[GeoCoordinates]) -> Result[Int32, String]
 pub async fn Client::geodist(Self, String, String, String) -> Result[String?, String]
@@ -171,11 +202,31 @@ pub async fn Client::getset(Self, String, String) -> Result[String, String]
 pub async fn Client::hdel(Self, String, Array[String]) -> Result[Int32, String]
 pub async fn Client::hello(Self, String) -> Result[Array[String], String]
 pub async fn Client::hexists(Self, String, String) -> Result[Bool, String]
+pub async fn Client::hexpire(Self, String, Int32, Array[String], condition? : String) -> Result[Array[String], String]
+pub async fn Client::hexpireat(Self, String, Int64, Array[String], condition? : String) -> Result[Array[String], String]
+pub async fn Client::hexpiretime(Self, String, Array[String]) -> Result[Array[String], String]
 pub async fn Client::hget(Self, String, String) -> Result[String, String]
 pub async fn Client::hgetall(Self, String) -> Result[Map[String, String], String]
+pub async fn Client::hgetdel(Self, String, Array[String]) -> Result[Array[String], String]
+pub async fn Client::hgetex(Self, String, Array[String], expiration? : SetExpiration, persist? : Bool) -> Result[Array[String], String]
+pub async fn Client::hincrby(Self, String, String, Int32) -> Result[Int32, String]
+pub async fn Client::hincrbyfloat(Self, String, String, String) -> Result[String, String]
 pub async fn Client::hkeys(Self, String) -> Result[Array[String], String]
 pub async fn Client::hlen(Self, String) -> Result[Int32, String]
+pub async fn Client::hmget(Self, String, Array[String]) -> Result[Array[String], String]
+pub async fn Client::hmset(Self, String, Map[String, String]) -> Result[String, String]
+pub async fn Client::hpersist(Self, String, Array[String]) -> Result[Array[String], String]
+pub async fn Client::hpexpire(Self, String, Int64, Array[String], condition? : String) -> Result[Array[String], String]
+pub async fn Client::hpexpireat(Self, String, Int64, Array[String], condition? : String) -> Result[Array[String], String]
+pub async fn Client::hpexpiretime(Self, String, Array[String]) -> Result[Array[String], String]
+pub async fn Client::hpttl(Self, String, Array[String]) -> Result[Array[String], String]
+pub async fn Client::hrandfield(Self, String, count? : Int32, withvalues? : Bool) -> RedisValue
+pub async fn Client::hscan(Self, String, Int32, match_pattern? : String, count? : Int32, novalues? : Bool) -> Result[Array[String], String]
 pub async fn Client::hset(Self, String, String, String) -> Result[Int32, String]
+pub async fn Client::hsetex(Self, String, Map[String, String], condition? : String, expiration? : SetExpiration) -> Result[Int32, String]
+pub async fn Client::hsetnx(Self, String, String, String) -> Result[Int32, String]
+pub async fn Client::hstrlen(Self, String, String) -> Result[Int32, String]
+pub async fn Client::httl(Self, String, Array[String]) -> Result[Array[String], String]
 pub async fn Client::hvals(Self, String) -> Result[Array[String], String]
 pub async fn Client::incr(Self, String) -> Result[Int32, String]
 pub async fn Client::incrby(Self, String, String) -> Result[Int32, String]
@@ -183,15 +234,20 @@ pub async fn Client::incrbyfloat(Self, String, String) -> Result[String, String]
 pub async fn Client::info(Self) -> RedisValue
 pub async fn Client::info_section(Self, String) -> RedisValue
 pub async fn Client::json_arrappend(Self, String, String, Array[String]) -> Result[Int32, String]
+pub async fn Client::json_arrindex(Self, String, String, String, start? : Int32, stop? : Int32) -> Result[Int32, String]
 pub async fn Client::json_arrinsert(Self, String, String, Int32, Array[String]) -> Result[Int32, String]
 pub async fn Client::json_arrlen(Self, String, String) -> Result[Int32, String]
 pub async fn Client::json_arrpop(Self, String, String, Int32) -> Result[String, String]
 pub async fn Client::json_arrtrim(Self, String, String, Int32, Int32) -> Result[Int32, String]
 pub async fn Client::json_clear(Self, String, String) -> Result[Int32, String]
 pub async fn Client::json_debug(Self, String, String, String) -> Result[String, String]
+pub async fn Client::json_debug_memory(Self, String, path? : String) -> Result[Int32, String]
 pub async fn Client::json_del(Self, String, String) -> Result[Int32, String]
 pub async fn Client::json_forget(Self, String, String) -> Result[Int32, String]
 pub async fn Client::json_get(Self, String, String) -> Result[@json.Json, String]
+pub async fn Client::json_merge(Self, String, String, String) -> Result[String, String]
+pub async fn Client::json_mget(Self, Array[String], String) -> Result[Array[String], String]
+pub async fn Client::json_mset(Self, Array[(String, String, String)]) -> Result[String, String]
 pub async fn Client::json_numincrby(Self, String, String, String) -> Result[String, String]
 pub async fn Client::json_nummultby(Self, String, String, String) -> Result[String, String]
 pub async fn Client::json_objkeys(Self, String, String) -> Result[Array[String], String]
@@ -206,14 +262,17 @@ pub async fn Client::keys(Self, String) -> Result[Array[String], String]
 pub async fn Client::lastsave(Self) -> RedisValue
 pub async fn Client::latency_doctor(Self) -> RedisValue
 pub async fn Client::latency_graph(Self, String) -> RedisValue
+pub async fn Client::latency_histogram(Self, commands? : Array[String]) -> RedisValue
 pub async fn Client::latency_history(Self, String) -> RedisValue
 pub async fn Client::latency_latest(Self) -> RedisValue
 pub async fn Client::latency_reset(Self, Array[String]) -> RedisValue
+pub async fn Client::lcs(Self, String, String, len? : Bool, idx? : Bool, minmatchlen? : Int32, withmatchlen? : Bool) -> RedisValue
 pub async fn Client::lindex(Self, String, index~ : Int32) -> Result[String, String]
 pub async fn Client::linsert(Self, String, where_~ : String, pivot~ : String, element~ : String) -> Result[Int32, String]
 pub async fn Client::llen(Self, String) -> Result[Int32, String]
 pub async fn Client::lmove(Self, String, String, wherefrom~ : Int32, whereto~ : Int32) -> RedisValue
 pub async fn Client::lmpop(Self, String, Array[String], where_~ : String) -> RedisValue
+pub async fn Client::lolwut(Self, version? : Int32) -> Result[String, String]
 pub async fn Client::lpop(Self, String) -> Result[String, String]
 pub async fn Client::lpos(Self, String, element~ : String) -> RedisValue
 pub async fn Client::lpush(Self, String, Array[String]) -> Result[Int32, String]
@@ -238,6 +297,7 @@ pub async fn Client::monitor(Self) -> RedisValue
 pub async fn Client::move_(Self, String, String) -> Result[Int32, String]
 pub async fn Client::mset(Self, Map[String, String]) -> Result[String, String]
 pub async fn Client::msetnx(Self, Map[String, String]) -> Result[Int32, String]
+pub async fn Client::multi(Self) -> Result[String, String]
 pub async fn Client::object_encoding(Self, String) -> Result[String?, String]
 pub async fn Client::object_freq(Self, String) -> Result[Int32, String]
 pub async fn Client::object_idletime(Self, String) -> Result[Int32, String]
@@ -246,6 +306,11 @@ pub async fn Client::persist(Self, String) -> Result[Int32, String]
 pub async fn Client::pexpire(Self, String, String) -> Result[Int32, String]
 pub async fn Client::pexpireat(Self, String, String) -> Result[Int32, String]
 pub async fn Client::pexpiretime(Self, String) -> Result[Int32, String]
+pub async fn Client::pfadd(Self, String, Array[String]) -> Result[Int32, String]
+pub async fn Client::pfcount(Self, Array[String]) -> Result[Int32, String]
+pub async fn Client::pfdebug(Self, String, String) -> RedisValue
+pub async fn Client::pfmerge(Self, String, Array[String]) -> Result[String, String]
+pub async fn Client::pfselftest(Self) -> Result[String, String]
 pub async fn Client::ping(Self) -> Result[String, String]
 pub async fn Client::psetex(Self, String, String, String) -> Result[String, String]
 pub async fn Client::psubscribe(Self, Array[String]) -> Result[Array[String], String]
@@ -263,6 +328,8 @@ pub async fn Client::randomkey(Self) -> Result[String?, String]
 pub async fn Client::read(Self, FixedArray[Byte]) -> Int32
 pub async fn Client::read_redis_value(Self) -> RedisValue
 pub async fn Client::read_response(Self) -> String
+pub async fn Client::readonly_(Self) -> Result[String, String]
+pub async fn Client::readwrite(Self) -> Result[String, String]
 pub async fn Client::rename(Self, String, String) -> Result[String, String]
 pub async fn Client::renamenx(Self, String, String) -> Result[Int32, String]
 pub async fn Client::replconf(Self, String, String) -> RedisValue
@@ -278,6 +345,11 @@ pub async fn Client::sadd(Self, String, Array[String]) -> Result[Int32, String]
 pub async fn Client::save(Self) -> RedisValue
 pub async fn Client::scan(Self, String) -> Result[Array[String], String]
 pub async fn Client::scard(Self, String) -> Result[Int32, String]
+pub async fn Client::script_debug(Self, String) -> Result[String, String]
+pub async fn Client::script_exists(Self, Array[String]) -> Result[Array[String], String]
+pub async fn Client::script_flush(Self, mode? : String) -> Result[String, String]
+pub async fn Client::script_kill(Self) -> Result[String, String]
+pub async fn Client::script_load(Self, String) -> Result[String, String]
 pub async fn Client::sdiff(Self, Array[String]) -> Result[Array[String], String]
 pub async fn Client::sdiffstore(Self, String, Array[String]) -> Result[Int32, String]
 pub async fn Client::select(Self, String) -> Result[String, String]
@@ -288,7 +360,7 @@ pub async fn Client::setex(Self, String, String, String) -> Result[String, Strin
 pub async fn Client::setnx(Self, String, String) -> Result[Int32, String]
 pub async fn Client::setrange(Self, String, String, String) -> Result[Int32, String]
 pub async fn Client::shutdown(Self) -> RedisValue
-pub async fn Client::sinter(Self, Array[String]) -> Result[Int32, String]
+pub async fn Client::sinter(Self, Array[String]) -> Result[Array[String], String]
 pub async fn Client::sintercard(Self, String, Array[String]) -> Result[Int32, String]
 pub async fn Client::sinterstore(Self, String, Array[String]) -> Result[Int32, String]
 pub async fn Client::sismember(Self, String, String) -> Result[Int32, String]
@@ -310,7 +382,7 @@ pub async fn Client::ssubscribe(Self, Array[String]) -> Result[Array[String], St
 pub async fn Client::strlen(Self, String) -> Result[Int32, String]
 pub async fn Client::subscribe(Self, Array[String]) -> Result[Array[String], String]
 pub async fn Client::substr(Self, String, Int32, Int32) -> Result[String, String]
-pub async fn Client::sunion(Self, Array[String]) -> Result[Int32, String]
+pub async fn Client::sunion(Self, Array[String]) -> Result[Array[String], String]
 pub async fn Client::sunionstore(Self, String, Array[String]) -> Result[Int32, String]
 pub async fn Client::sunsubscribe(Self, channels? : Array[String]) -> Result[Array[String], String]
 pub async fn Client::swapdb(Self, String, String) -> Result[String, String]
@@ -321,14 +393,18 @@ pub async fn Client::ttl(Self, String) -> Result[Int32, String]
 pub async fn Client::type_(Self, String) -> Result[String, String]
 pub async fn Client::unlink(Self, Array[String]) -> Result[Int32, String]
 pub async fn Client::unsubscribe(Self, channels? : Array[String]) -> Result[Array[String], String]
+pub async fn Client::unwatch(Self) -> Result[String, String]
 pub async fn Client::wait(Self, String, String) -> Result[Int32, String]
 pub async fn Client::waitaof(Self, String, String, String) -> Result[Int32, String]
+pub async fn Client::watch(Self, Array[String]) -> Result[String, String]
 pub async fn Client::write(Self, String) -> Unit
 pub async fn Client::xack(Self, String, String, Array[String]) -> Result[Int32, String]
+pub async fn Client::xackdel(Self, String, String, Array[String], mode? : String) -> Result[Array[String], String]
 pub async fn Client::xadd(Self, String, String, Map[String, String]) -> Result[String, String]
 pub async fn Client::xautoclaim(Self, String, String, String, Int32, start~ : String, count? : Int32) -> Result[Array[String], String]
 pub async fn Client::xclaim(Self, String, String, String, Int32, Array[String]) -> Result[Array[String], String]
 pub async fn Client::xdel(Self, String, Array[String]) -> Result[Int32, String]
+pub async fn Client::xdelex(Self, String, Array[String], mode? : String) -> Result[Array[String], String]
 pub async fn Client::xgroup_create(Self, String, String, String, Bool) -> Result[String, String]
 pub async fn Client::xgroup_createconsumer(Self, String, String, String) -> Result[Int32, String]
 pub async fn Client::xgroup_delconsumer(Self, String, String, String) -> Result[Int32, String]
@@ -344,6 +420,7 @@ pub async fn Client::xrange(Self, String, start~ : String, end~ : String, count?
 pub async fn Client::xread(Self, count? : Int32, block? : Int32, Array[(String, String)]) -> Result[RedisStream, String]
 pub async fn Client::xreadgroup(Self, String, String, count? : Int32, block? : Int32, noack? : Bool, Array[(String, String)]) -> Result[RedisStream, String]
 pub async fn Client::xrevrange(Self, String, end~ : String, start~ : String, count? : Int32) -> Result[Array[RedisStreamMessage], String]
+pub async fn Client::xsetid(Self, String, String, entries_added? : Int64, max_deleted_id? : String) -> Result[String, String]
 pub async fn Client::xtrim(Self, String, strategy~ : XTrimStrategy, threshold~ : Int64, approximate? : Bool, limit? : Int32, keepref? : Bool, delref? : Bool, acked? : Bool) -> Result[Int32, String]
 pub async fn Client::zadd(Self, String, Array[ZAddMember]) -> Result[Int32, String]
 pub async fn Client::zcard(Self, String) -> Result[Int32, String]

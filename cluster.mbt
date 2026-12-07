@@ -236,3 +236,18 @@ pub async fn Client::cluster_slot_stats(
 pub async fn Client::cluster_slots(self : Client) -> RedisArray {
   self.send(["CLUSTER", "SLOTS"]).to_array()
 }
+
+///|
+pub async fn Client::asking(self : Client) -> RedisString {
+  self.send(["ASKING"]).to_string()
+}
+
+///|
+pub async fn Client::readonly_(self : Client) -> RedisString {
+  self.send(["READONLY"]).to_string()
+}
+
+///|
+pub async fn Client::readwrite(self : Client) -> RedisString {
+  self.send(["READWRITE"]).to_string()
+}

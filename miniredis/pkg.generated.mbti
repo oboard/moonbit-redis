@@ -4,6 +4,7 @@ package "oboard/redis/miniredis"
 import {
   "moonbitlang/core/hashmap",
   "moonbitlang/core/hashset",
+  "moonbitlang/core/json",
   "oboard/redis",
 }
 
@@ -35,6 +36,9 @@ pub(all) enum MiniData {
   MiniSet(@hashset.HashSet[String])
   MiniZSet(@hashmap.HashMap[String, Double])
   MiniStream(Array[(String, Array[String])])
+  MiniHll(@hashset.HashSet[String])
+  MiniGeo(@hashmap.HashMap[String, (Double, Double)])
+  MiniJson(@json.Json)
 }
 
 pub struct MiniRedis {
@@ -52,8 +56,12 @@ pub impl @redis.RedisMemoryBackend for MiniRedis
 pub struct MiniServer {
   // private fields
 }
+pub fn MiniServer::addr(Self) -> String
 pub fn MiniServer::close(Self) -> Unit
+pub async fn MiniServer::connect(Self, db? : Int32) -> @redis.Client
+pub fn MiniServer::host(Self) -> String
 pub fn MiniServer::port(Self) -> Int32
+pub fn MiniServer::reset(Self) -> Unit
 pub async fn MiniServer::run(Self) -> Unit
 pub fn MiniServer::send(Self, Array[String]) -> @redis.RedisValue
 pub async fn MiniServer::start(host? : String, port? : Int32, username? : String, password? : String) -> Self
@@ -62,21 +70,28 @@ pub struct MiniStore {
   // private fields
 }
 pub fn MiniStore::MiniStore() -> Self
+pub fn MiniStore::clear_hash_field_expire(Self, Int32, String, String) -> Bool
 pub fn MiniStore::data(Self, Int32, String) -> MiniData?
 pub fn MiniStore::db_count(Self) -> Int32
 pub fn MiniStore::del(Self, Int32, Array[String]) -> Int32
 pub fn MiniStore::execute(Self, MiniContext, Array[String]) -> @redis.RedisValue
 pub fn MiniStore::exists(Self, Int32, Array[String]) -> Int32
 pub fn MiniStore::expire(Self, Int32, String, Int64) -> Int32
+pub fn MiniStore::expire_at(Self, Int32, String, Int64) -> Int32
 pub fn MiniStore::expiretime(Self, Int32, String, Bool) -> Int64
 pub fn MiniStore::flushall(Self) -> Unit
 pub fn MiniStore::flushdb(Self, Int32) -> Unit
 pub fn MiniStore::get(Self, Int32, String) -> String?
+pub fn MiniStore::get_hash_field_expire(Self, Int32, String, String) -> Int64?
 pub fn MiniStore::keys(Self, Int32) -> Array[String]
 pub fn MiniStore::persist(Self, Int32, String) -> Int32
+pub fn MiniStore::prune_hash_fields(Self, Int32, String) -> Unit
 pub fn MiniStore::pttl(Self, Int32, String) -> Int64
 pub fn MiniStore::set(Self, Int32, String, String) -> Unit
 pub fn MiniStore::set_data(Self, Int32, String, MiniData) -> Unit
+pub fn MiniStore::set_hash_field_expire(Self, Int32, String, String, Int64) -> Unit
+pub fn MiniStore::set_keep_ttl(Self, Int32, String, String) -> Unit
+pub fn MiniStore::swapdb(Self, Int32, Int32) -> Bool
 pub fn MiniStore::ttl(Self, Int32, String) -> Int64
 
 // Type aliases

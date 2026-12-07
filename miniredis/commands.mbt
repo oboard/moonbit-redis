@@ -5,6 +5,8 @@ pub struct MiniContext {
   priv mut in_multi : Bool
   priv queued : Array[Array[String]]
   priv subscriptions : @hashset.HashSet[String]
+  priv mut client_name : String?
+  priv watched : @hashset.HashSet[String]
 }
 
 ///|
@@ -15,12 +17,21 @@ pub fn MiniContext::MiniContext() -> MiniContext {
     in_multi: false,
     queued: [],
     subscriptions: @hashset.HashSet([]),
+    client_name: None,
+    watched: @hashset.HashSet([]),
   }
 }
 
 ///|
 fn parse_int(text : String) -> Int32? {
   Some(@string.parse_int(text)) catch {
+    _ => None
+  }
+}
+
+///|
+fn parse_int64(text : String) -> Int64? {
+  Some(@string.parse_int64(text)) catch {
     _ => None
   }
 }
@@ -114,6 +125,7 @@ pub fn MiniStore::execute(
       }
     "APPEND" => execute_append(self, ctx, args)
     "GETDEL" => execute_getdel(self, ctx, args)
+    "GETEX" => execute_getex(self, ctx, args)
     "GETSET" => execute_getset(self, ctx, args)
     "GETRANGE" | "SUBSTR" => execute_getrange(self, ctx, args)
     "SETRANGE" => execute_setrange(self, ctx, args)
@@ -121,6 +133,50 @@ pub fn MiniStore::execute(
     "SETEX" | "PSETEX" => execute_setex(self, ctx, args)
     "MSETNX" => execute_msetnx(self, ctx, args)
     "INCRBYFLOAT" => execute_incrbyfloat(self, ctx, args)
+    "LCS" => execute_lcs(self, ctx, args)
+    "SETBIT"
+    | "GETBIT"
+    | "BITCOUNT"
+    | "BITPOS"
+    | "BITOP"
+    | "BITFIELD"
+    | "BITFIELD_RO" => execute_bitmap(self, ctx, args)
+    "PFADD" | "PFCOUNT" | "PFMERGE" | "PFDEBUG" | "PFSELFTEST" =>
+      execute_hll(self, ctx, args)
+    "GEOADD"
+    | "GEOPOS"
+    | "GEODIST"
+    | "GEOHASH"
+    | "GEORADIUS"
+    | "GEORADIUS_RO"
+    | "GEORADIUSBYMEMBER"
+    | "GEORADIUSBYMEMBER_RO"
+    | "GEOSEARCH"
+    | "GEOSEARCHSTORE" => execute_geo(self, ctx, args)
+    "JSON.SET"
+    | "JSON.GET"
+    | "JSON.DEL"
+    | "JSON.FORGET"
+    | "JSON.TYPE"
+    | "JSON.STRLEN"
+    | "JSON.STRAPPEND"
+    | "JSON.ARRLEN"
+    | "JSON.ARRAPPEND"
+    | "JSON.ARRINSERT"
+    | "JSON.ARRPOP"
+    | "JSON.ARRTRIM"
+    | "JSON.ARRINDEX"
+    | "JSON.OBJKEYS"
+    | "JSON.OBJLEN"
+    | "JSON.NUMINCRBY"
+    | "JSON.NUMMULTBY"
+    | "JSON.TOGGLE"
+    | "JSON.CLEAR"
+    | "JSON.MERGE"
+    | "JSON.MGET"
+    | "JSON.MSET"
+    | "JSON.RESP"
+    | "JSON.DEBUG" => execute_json(self, ctx, args)
     "STRLEN" =>
       if args.length() != 2 {
         err("ERR wrong number of arguments")
@@ -147,6 +203,8 @@ pub fn MiniStore::execute(
     | "LINSERT"
     | "RPOPLPUSH"
     | "LMOVE" => execute_list(self, ctx, args)
+    "LPOS" | "LMPOP" | "BLPOP" | "BRPOP" | "BRPOPLPUSH" | "BLMOVE" | "BLMPOP" =>
+      execute_list_extra(self, ctx, args)
     "HSET"
     | "HGET"
     | "HDEL"
@@ -161,6 +219,20 @@ pub fn MiniStore::execute(
     | "HSTRLEN"
     | "HINCRBY"
     | "HINCRBYFLOAT" => execute_hash(self, ctx, args)
+    "HRANDFIELD"
+    | "HSCAN"
+    | "HGETDEL"
+    | "HGETEX"
+    | "HSETEX"
+    | "HEXPIRE"
+    | "HEXPIREAT"
+    | "HEXPIRETIME"
+    | "HPEXPIRE"
+    | "HPEXPIREAT"
+    | "HPEXPIRETIME"
+    | "HTTL"
+    | "HPTTL"
+    | "HPERSIST" => execute_hash_extra(self, ctx, args)
     "SADD"
     | "SREM"
     | "SCARD"
@@ -176,6 +248,7 @@ pub fn MiniStore::execute(
     | "SUNIONSTORE"
     | "SINTERSTORE"
     | "SDIFFSTORE" => execute_set(self, ctx, args)
+    "SINTERCARD" | "SSCAN" => execute_set_extra(self, ctx, args)
     "ZADD"
     | "ZREM"
     | "ZCARD"
@@ -192,6 +265,25 @@ pub fn MiniStore::execute(
     | "ZPOPMIN"
     | "ZPOPMAX"
     | "ZRANDMEMBER" => execute_zset(self, ctx, args)
+    "ZRANGEBYSCORE"
+    | "ZREVRANGEBYSCORE"
+    | "ZRANGEBYLEX"
+    | "ZREVRANGEBYLEX"
+    | "ZLEXCOUNT"
+    | "ZREMRANGEBYLEX"
+    | "ZRANGESTORE"
+    | "ZDIFF"
+    | "ZDIFFSTORE"
+    | "ZINTER"
+    | "ZINTERSTORE"
+    | "ZINTERCARD"
+    | "ZUNION"
+    | "ZUNIONSTORE"
+    | "ZMPOP"
+    | "BZPOPMIN"
+    | "BZPOPMAX"
+    | "BZMPOP"
+    | "ZSCAN" => execute_zset_extra(self, ctx, args)
     "EXPIRE"
     | "PEXPIRE"
     | "EXPIREAT"
@@ -214,10 +306,13 @@ pub fn MiniStore::execute(
     | "XINFO"
     | "XCLAIM"
     | "XAUTOCLAIM" => execute_stream(self, ctx, args)
-    "PUBLISH" => integer(0)
-    "SUBSCRIBE" | "PSUBSCRIBE" => execute_subscribe(ctx, args)
-    "UNSUBSCRIBE" | "PUNSUBSCRIBE" => execute_unsubscribe(ctx, args)
-    "PUBSUB" => execute_pubsub(args)
+    "XREADGROUP" | "XSETID" | "XACKDEL" | "XDELEX" =>
+      execute_stream_extra(self, ctx, args)
+    "PUBLISH" | "SPUBLISH" => integer(0)
+    "SUBSCRIBE" | "PSUBSCRIBE" | "SSUBSCRIBE" => execute_subscribe(ctx, args)
+    "UNSUBSCRIBE" | "PUNSUBSCRIBE" | "SUNSUBSCRIBE" =>
+      execute_unsubscribe(ctx, args)
+    "PUBSUB" => execute_pubsub(ctx, args)
     "MULTI" => {
       ctx.in_multi = true
       ctx.queued.clear()
@@ -226,9 +321,35 @@ pub fn MiniStore::execute(
     "DISCARD" => {
       ctx.in_multi = false
       ctx.queued.clear()
+      ctx.watched.clear()
+      simple("OK")
+    }
+    "WATCH" => {
+      for k in args[1:] {
+        ctx.watched.insert(k)
+      }
+      simple("OK")
+    }
+    "UNWATCH" => {
+      ctx.watched.clear()
       simple("OK")
     }
     "EXEC" => err("ERR EXEC without MULTI")
+    "OBJECT" => execute_object(self, ctx, args)
+    "DUMP" =>
+      if args.length() == 2 {
+        bulk(self.get(ctx.db, args[1]))
+      } else {
+        err("ERR wrong number of arguments")
+      }
+    "RESTORE" =>
+      if args.length() >= 4 {
+        self.set(ctx.db, args[1], args[3])
+        simple("OK")
+      } else {
+        err("ERR wrong number of arguments")
+      }
+    "MIGRATE" => simple("OK")
     "HELLO" =>
       array([
         bulk(Some("server")),
@@ -242,33 +363,72 @@ pub fn MiniStore::execute(
           "# Server\r\nredis_version:7.2.0\r\n# Clients\r\nconnected_clients:1\r\n",
         ),
       )
-    "CLIENT" =>
+    "TIME" => {
+      let now_ms = @async.now()
+      let secs = now_ms / 1000
+      let usecs = now_ms % 1000 * 1000
+      array([bulk(Some(secs.to_string())), bulk(Some(usecs.to_string()))])
+    }
+    "LASTSAVE" => integer((@async.now() / 1000).to_int())
+    "ROLE" => array([bulk(Some("master")), integer(0), array([])])
+    "COMMAND" => execute_command_cmd(args)
+    "CONFIG" => execute_config(self, args)
+    "ACL" => execute_acl(self, args)
+    "CLIENT" => execute_client_cmd(ctx, args)
+    "SCRIPT" => execute_script(self, args)
+    "EVAL" | "EVAL_RO" | "EVALSHA" | "EVALSHA_RO" | "FCALL" | "FCALL_RO" =>
+      bulk(None)
+    "FUNCTION" =>
       if args.length() >= 2 && args[1].to_upper() == "LIST" {
-        bulk(
-          Some(
-            "id=1 addr=127.0.0.1:0 laddr=127.0.0.1:0 db=" + ctx.db.to_string(),
-          ),
-        )
+        array([])
+      } else if args.length() >= 2 && args[1].to_upper() == "DUMP" {
+        bulk(Some(""))
       } else {
         simple("OK")
       }
+    "CLUSTER" => execute_cluster(self, ctx, args)
+    "ASKING" | "READONLY" | "READWRITE" => simple("OK")
     "AUTH" => simple("OK")
     "RESET" => {
       ctx.db = 0
       ctx.in_multi = false
       ctx.queued.clear()
+      ctx.watched.clear()
+      ctx.client_name = None
       simple("RESET")
     }
-    "SLOWLOG"
-    | "CONFIG"
-    | "SAVE"
+    "SLOWLOG" =>
+      if args.length() >= 2 && args[1].to_upper() == "LEN" {
+        integer(0)
+      } else if args.length() >= 2 && args[1].to_upper() == "GET" {
+        array([])
+      } else {
+        simple("OK")
+      }
+    "MEMORY" =>
+      if args.length() >= 2 && args[1].to_upper() == "USAGE" {
+        integer(64)
+      } else if args.length() >= 2 && args[1].to_upper() == "STATS" {
+        array([])
+      } else {
+        simple("OK")
+      }
+    "WAIT" | "WAITAOF" => integer(0)
+    "LOLWUT" => bulk(Some("Redis ver. 7.2.0 (miniredis)"))
+    "SAVE"
     | "BGSAVE"
     | "BGREWRITEAOF"
-    | "WAIT"
-    | "WAITAOF"
-    | "MEMORY"
     | "LATENCY"
-    | "MODULE" => simple("OK")
+    | "MODULE"
+    | "DEBUG"
+    | "SHUTDOWN"
+    | "REPLICAOF"
+    | "SLAVEOF"
+    | "REPLCONF"
+    | "SYNC"
+    | "PSYNC"
+    | "MONITOR"
+    | "FAILOVER" => simple("OK")
     "QUIT" => simple("OK")
     _ => err("ERR unknown command '" + args[0] + "'")
   }
@@ -358,50 +518,78 @@ fn execute_set_string(
   ctx : MiniContext,
   args : Array[String],
 ) -> @redis.RedisValue {
-  if store.data(ctx.db, args[1]) is Some(_) {
-    for option in args[3:] {
-      let flag = option.to_upper()
-      if flag == "NX" {
-        return bulk(None)
-      }
-      if flag == "XX" {
-        break
-      }
-    }
-  } else {
-    for option in args[3:] {
-      if option.to_upper() == "XX" {
-        return bulk(None)
-      }
-    }
-  }
-  store.set(ctx.db, args[1], args[2])
+  let previous = store.get(ctx.db, args[1])
+  let mut nx = false
+  let mut xx = false
+  let mut ifeq : String? = None
+  let mut get_old = false
+  let mut keep_ttl = false
+  let mut expire_ms : Int64? = None
+  let mut expire_at_ms : Int64? = None
   let mut i = 3
   while i < args.length() {
     let option = args[i].to_upper()
-    if option == "EX" || option == "PX" {
+    if option == "NX" {
+      nx = true
+    } else if option == "XX" {
+      xx = true
+    } else if option == "GET" {
+      get_old = true
+    } else if option == "KEEPTTL" {
+      keep_ttl = true
+    } else if option == "IFEQ" {
       if i + 1 >= args.length() {
         return err("ERR syntax error")
       }
-      match parse_int(args[i + 1]) {
-        Some(amount) => {
-          let ms = if option == "EX" {
-            amount.to_int64() * 1000
-          } else {
-            amount.to_int64()
-          }
-          ignore(store.expire(ctx.db, args[1], ms))
-        }
+      ifeq = Some(args[i + 1])
+      i += 1
+    } else if option == "EX" || option == "PX" {
+      if i + 1 >= args.length() {
+        return err("ERR syntax error")
+      }
+      match parse_int64(args[i + 1]) {
+        Some(amount) =>
+          expire_ms = Some(if option == "EX" { amount * 1000 } else { amount })
         None => return err("ERR invalid expire time")
       }
       i += 1
-    } else if option != "NX" && option != "XX" && option != "GET" {
+    } else if option == "EXAT" || option == "PXAT" {
+      if i + 1 >= args.length() {
+        return err("ERR syntax error")
+      }
+      match parse_int64(args[i + 1]) {
+        Some(ts) =>
+          expire_at_ms = Some(if option == "EXAT" { ts * 1000 } else { ts })
+        None => return err("ERR invalid expire time")
+      }
+      i += 1
+    } else {
       return err("ERR syntax error")
     }
     i += 1
   }
-  if args.iter().any(fn(option) { option.to_upper() == "GET" }) {
-    bulk(None)
+  let exists = store.data(ctx.db, args[1]) is Some(_)
+  if (nx && exists) || (xx && !exists) {
+    return if get_old { bulk(previous) } else { bulk(None) }
+  }
+  if ifeq is Some(expected) {
+    match previous {
+      Some(actual) if actual == expected => ()
+      _ => return if get_old { bulk(previous) } else { bulk(None) }
+    }
+  }
+  if keep_ttl {
+    store.set_keep_ttl(ctx.db, args[1], args[2])
+  } else {
+    store.set(ctx.db, args[1], args[2])
+  }
+  if expire_ms is Some(ms) {
+    ignore(store.expire(ctx.db, args[1], ms))
+  } else if expire_at_ms is Some(deadline) {
+    ignore(store.expire_at(ctx.db, args[1], deadline))
+  }
+  if get_old {
+    bulk(previous)
   } else {
     simple("OK")
   }
@@ -641,14 +829,18 @@ fn execute_move(
 }
 
 ///|
-fn execute_swapdb(
-  _store : MiniStore,
-  args : Array[String],
-) -> @redis.RedisValue {
-  if args.length() == 3 {
-    simple("OK")
-  } else {
-    err("ERR wrong number of arguments")
+fn execute_swapdb(store : MiniStore, args : Array[String]) -> @redis.RedisValue {
+  if args.length() != 3 {
+    return err("ERR wrong number of arguments")
+  }
+  match (parse_int(args[1]), parse_int(args[2])) {
+    (Some(db1), Some(db2)) =>
+      if store.swapdb(db1, db2) {
+        simple("OK")
+      } else {
+        err("ERR DB index is out of range")
+      }
+    _ => err("ERR invalid DB index")
   }
 }
 
@@ -689,6 +881,9 @@ fn execute_type(
     Some(MiniSet(_)) => simple("set")
     Some(MiniZSet(_)) => simple("zset")
     Some(MiniStream(_)) => simple("stream")
+    Some(MiniHll(_)) => simple("string")
+    Some(MiniGeo(_)) => simple("zset")
+    Some(MiniJson(_)) => simple("ReJSON-RL")
   }
 }
 
@@ -882,7 +1077,7 @@ fn execute_list(
       simple("OK")
     }
     "LINSERT" => {
-      if args.length() != 4 {
+      if args.length() != 5 {
         return err("ERR wrong number of arguments")
       }
       let before = args[2].to_upper() == "BEFORE"
@@ -918,23 +1113,49 @@ fn execute_move_list(
   args : Array[String],
   source : Array[String],
 ) -> @redis.RedisValue {
-  if args.length() < 3 {
+  let command = args[0].to_upper()
+  if command == "LMOVE" || command == "BLMOVE" {
+    if args.length() < 5 {
+      return err("ERR wrong number of arguments")
+    }
+  } else if args.length() < 3 {
     return err("ERR wrong number of arguments")
   }
   if source.is_empty() {
     return bulk(None)
   }
-  let value = source.pop().unwrap_or("")
+  let from_left = (command == "LMOVE" || command == "BLMOVE") &&
+    args[3].to_upper() == "LEFT"
+  let to_right = (command == "LMOVE" || command == "BLMOVE") &&
+    args[4].to_upper() == "RIGHT"
+  let value = if from_left {
+    source.remove(0)
+  } else {
+    source.pop().unwrap_or("")
+  }
+  if args[1] == args[2] {
+    if to_right {
+      source.push(value)
+    } else {
+      source.insert(0, value)
+    }
+    store.set_data(ctx.db, args[1], MiniList(source))
+    return bulk(Some(value))
+  }
   if source.is_empty() {
     ignore(store.del(ctx.db, [args[1]]))
   } else {
     store.set_data(ctx.db, args[1], MiniList(source))
   }
   let destination : Array[String] = match store.data(ctx.db, args[2]) {
-    Some(MiniList(items)) => items
+    Some(MiniList(items)) => items.copy()
     _ => []
   }
-  destination.insert(0, value)
+  if to_right {
+    destination.push(value)
+  } else {
+    destination.insert(0, value)
+  }
   store.set_data(ctx.db, args[2], MiniList(destination))
   bulk(Some(value))
 }
@@ -1014,8 +1235,6 @@ fn execute_lrem(
       removed += 1
       if count < 0 {
         i -= 1
-      } else {
-        i += 1
       }
     } else {
       i += if count < 0 { -1 } else { 1 }
@@ -1039,6 +1258,7 @@ fn execute_hash(
   if args.length() < 2 {
     return err("ERR wrong number of arguments")
   }
+  store.prune_hash_fields(ctx.db, args[1])
   let hash = match store.data(ctx.db, args[1]) {
     Some(MiniHash(values)) => values
     _ => @hashmap.HashMap([])
@@ -1107,7 +1327,7 @@ fn execute_hash(
         .map_or(0, value => @encoding/utf8.encode(value).length()),
       )
     "HINCRBY" | "HINCRBYFLOAT" => {
-      if args.length() != 5 {
+      if args.length() != 4 {
         return err("ERR wrong number of arguments")
       }
       let old = hash.get(args[2]).unwrap_or("0")
@@ -1868,11 +2088,31 @@ fn execute_unsubscribe(
 }
 
 ///|
-fn execute_pubsub(args : Array[String]) -> @redis.RedisValue {
-  if args.length() >= 2 && args[1].to_upper() == "NUMPAT" {
-    integer(0)
-  } else {
-    array([])
+fn execute_pubsub(ctx : MiniContext, args : Array[String]) -> @redis.RedisValue {
+  if args.length() < 2 {
+    return err("ERR wrong number of arguments")
+  }
+  match args[1].to_upper() {
+    "NUMPAT" => integer(0)
+    "CHANNELS" | "SHARDCHANNELS" => {
+      let pattern = if args.length() >= 3 { args[2] } else { "*" }
+      let out : Array[@redis.RedisValue] = []
+      for ch in ctx.subscriptions {
+        if glob_match(pattern, ch) {
+          out.push(bulk(Some(ch)))
+        }
+      }
+      array(out)
+    }
+    "NUMSUB" | "SHARDNUMSUB" => {
+      let out : Array[@redis.RedisValue] = []
+      for ch in args[2:] {
+        out.push(bulk(Some(ch)))
+        out.push(integer(if ctx.subscriptions.contains(ch) { 1 } else { 0 }))
+      }
+      array(out)
+    }
+    _ => array([])
   }
 }
 
@@ -1950,12 +2190,14 @@ fn execute_ttl(
       if args.length() != 3 {
         return err("ERR wrong number of arguments")
       }
-      match parse_int(args[2]) {
+      match parse_int64(args[2]) {
         Some(timestamp) => {
-          let now = @async.now() / 1000
-          integer(
-            store.expire(ctx.db, args[1], (timestamp.to_int64() - now) * 1000),
-          )
+          let deadline_ms = if command == "EXPIREAT" {
+            timestamp * 1000
+          } else {
+            timestamp
+          }
+          integer(store.expire_at(ctx.db, args[1], deadline_ms))
         }
         None => err("ERR value is not an integer or out of range")
       }

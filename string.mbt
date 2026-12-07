@@ -256,3 +256,30 @@ pub async fn Client::substr(
 ) -> RedisString {
   self.send(["SUBSTR", key, start.to_string(), end.to_string()]).to_string()
 }
+
+///|
+pub async fn Client::lcs(
+  self : Client,
+  key1 : String,
+  key2 : String,
+  len~ : Bool = false,
+  idx~ : Bool = false,
+  minmatchlen? : Int32,
+  withmatchlen~ : Bool = false,
+) -> RedisValue {
+  let args = ["LCS", key1, key2]
+  if len {
+    args.push("LEN")
+  }
+  if idx {
+    args.push("IDX")
+  }
+  if minmatchlen is Some(m) {
+    args.push("MINMATCHLEN")
+    args.push(m.to_string())
+  }
+  if withmatchlen {
+    args.push("WITHMATCHLEN")
+  }
+  self.send(args)
+}
