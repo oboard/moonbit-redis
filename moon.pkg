@@ -1,4 +1,5 @@
 import {
+  "moonbitlang/async",
   "moonbitlang/async/socket",
   "moonbitlang/core/json",
   "moonbitlang/core/debug",
@@ -8,7 +9,6 @@ import {
 }
 
 import {
-  "moonbitlang/async",
   "moonbitlang/core/bench",
 } for "test"
 

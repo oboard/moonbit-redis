@@ -1,6 +1,10 @@
 ///|
 pub struct Client {
   transport : RedisTransport
+  /// Serializes one request/response exchange on `transport`. A reply belongs to
+  /// the request written immediately before it, so no second task may write
+  /// between another task's request and its reply.
+  priv mu : @async.Mutex
   /// Buffered read window over `conn`; bytes read past the current reply stay
   /// buffered instead of being dropped mid-frame.
   priv mut read_buf : FixedArray[Byte]
@@ -121,6 +125,7 @@ pub async fn Client::Client(
 fn Client::from_transport(transport : RedisTransport) -> Client {
   {
     transport,
+    mu: @async.Mutex::Mutex(),
     read_buf: FixedArray::make(READ_CHUNK, b'\x00'),
     read_start: 0,
     read_end: 0,
@@ -140,6 +145,7 @@ pub fn[T : RedisMemoryBackend] Client::memory(
 ) -> Client raise ConnectError {
   let client : Client = {
     transport: RedisTransport::Memory(backend as &RedisMemoryBackend),
+    mu: @async.Mutex::Mutex(),
     read_buf: FixedArray::make(READ_CHUNK, b'\x00'),
     read_start: 0,
     read_end: 0,
@@ -175,11 +181,29 @@ fn Client::send_sync(self : Client, args : Array[String]) -> RedisValue {
 }
 
 ///|
+/// Send one command and read the reply that belongs to it.
+///
+/// The whole exchange runs under `mu`, so one client can serve concurrent tasks:
+/// each reply is read by the task that wrote its request. Without that, two
+/// tasks interleave their writes and the replies are matched to the wrong
+/// caller; the shared read window then desynchronizes for good, and the async
+/// runtime aborts the process when a second task waits on the same socket.
 pub async fn Client::send(self : Client, args : Array[String]) -> RedisValue {
   match self.transport {
     RedisTransport::Memory(backend) => return backend.execute(args)
     RedisTransport::Network(_) => ()
   }
+  self.mu.acquire()
+  defer self.mu.release()
+  self.exchange(args)
+}
+
+///|
+/// Write one request frame and read the reply that belongs to it.
+///
+/// Must be called with `mu` held: this half is what cannot run twice at the same
+/// time on one connection.
+async fn Client::exchange(self : Client, args : Array[String]) -> RedisValue {
   let total = frame_length(args)
   let buf = FixedArray::make(total, b'\x00')
   encode_frame(args, buf)
@@ -422,6 +446,11 @@ async fn Client::read_array(
 ///|
 /// Return the payload of the next reply as text. Kept for source compatibility;
 /// `send` and `read_redis_value` give the framed, typed result.
+///
+/// Reads whatever reply is next on the wire and does not take `mu`, so it is safe
+/// only when the caller is the sole user of the connection (a reply loop it
+/// drives itself, for instance). Do not call it while another task is inside
+/// `send`.
 pub async fn Client::read_response(self : Client) -> String {
   let value = self.read_value()
   match value {
@@ -435,11 +464,20 @@ pub async fn Client::read_response(self : Client) -> String {
 
 ///|
 /// 读取Redis响应并解析为RedisValue类型
+///
+/// Like `read_response`, this is a bare read: it does not take `mu`, and it is
+/// meant for a caller that owns the connection (for example one that wrote a
+/// request with `write`). Calling it while another task is inside `send` hands
+/// the reply to whoever read first and desynchronizes the stream.
 pub async fn Client::read_redis_value(self : Client) -> RedisValue {
   self.read_value()
 }
 
 ///|
+/// Bare write to the socket: no command framing, no `mu`, and no reply is read.
+/// A caller using it must read the reply itself (see `read_redis_value`) and be
+/// the only user of the client while it does; interleaving it with another
+/// task's `send` desynchronizes the stream.
 pub async fn Client::write(self : Client, data : String) -> Unit {
   match self.transport {
     RedisTransport::Network(conn) => conn.write(data)
@@ -448,6 +486,9 @@ pub async fn Client::write(self : Client, data : String) -> Unit {
 }
 
 ///|
+/// Bare read from the socket (buffered bytes first): no framing, no `mu`, and no
+/// request is written first. Same rule as `write`: this is for a caller that owns
+/// the connection, not for a client other tasks are sending on.
 pub async fn Client::read(self : Client, buf : FixedArray[Byte]) -> Int32 {
   match self.transport {
     RedisTransport::Memory(_) => return 0
