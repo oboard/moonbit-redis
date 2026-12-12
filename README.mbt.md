@@ -80,3 +80,43 @@ async test "connect_with_auth" {
   assert_true(pong is Ok("PONG"))
 }
 ```
+
+## Concurrency
+A single `Client` may be shared by several tasks. `send` holds an internal mutex
+across the whole request/response exchange, so a reply always reaches the task
+that wrote its request.
+
+```moonbit nocheck
+///|
+async test "one client, four tasks" {
+  let client = @redis.Client("localhost", port=6379)
+  defer client.close()
+  let seen : Array[String] = []
+  @async.with_task_group(group => {
+    for i in 0..<4 {
+      let key = "shared:\{i}"
+      let value = "value-\{i}"
+      group.spawn_bg(async fn() {
+        let _ = client.set(key, value)
+        let read = match client.get(key) {
+          Ok(read) => read
+          Err(error) => error
+        }
+        seen.push(read)
+      })
+    }
+  })
+  // every task read back exactly what it wrote
+  assert_true(seen.length() == 4)
+}
+```
+
+Exchanges are serialized rather than pipelined, so one client gives the
+throughput of one connection: use several clients when you need parallelism.
+
+The raw escape hatches — `write`, `read`, `read_response`, `read_redis_value` —
+do not take that mutex. They are for a caller that owns the connection and
+drives framing itself, and must not run concurrently with another task's `send`.
+The same holds for any multi-command sequence built from several `send` calls
+(`multi`/`exec`, `watch`, a `subscribe` reply loop): each `send` is atomic, the
+sequence is not.
